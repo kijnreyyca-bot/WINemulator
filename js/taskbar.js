@@ -445,7 +445,7 @@
     if (Win.isNine) return buildStartNine();
     if (Win.isSeven) return buildStartSeven();
     if (Win.isXP) return buildStartXP();
-    startEl.appendChild(el('div', { class: 'sm-banner', html: '<div class="sm-banner-inner"><span class="sm-b1">WIN</span><span class="sm-b2">emulator</span><span class="sm-b3">' + (Win.is2000 ? '2000' : '98') + '</span></div>' }));
+    startEl.appendChild(el('div', { class: 'sm-banner', html: '<div class="sm-banner-inner"><span class="sm-b1">Windows</span><span class="sm-b3">' + (Win.is2000 ? '2000' : '98') + '</span><span class="sm-b2">' + (Win.is2000 ? 'Professional' : 'Second Edition') + '</span></div>' }));
     const list = el('div', { class: 'sm-list' });
     list.appendChild(startItem({ label: 'Programs', icon: 'programs', sub: programsSub }));
     list.appendChild(startItem({ label: 'Documents', icon: 'documents', sub: docsSub }));
@@ -654,24 +654,71 @@
     if (!tasksEl) return;
     tasksEl.innerHTML = '';
     const list = Win.wm.list().filter(function (w) { return !w.closing; });
-    list.forEach(function (w) {
-      const btn = el('button', { class: 'task-btn' + (w === Win.wm.active() && !w.minimized ? ' active' : ''), type: 'button', title: w.title });
-      btn.innerHTML = Win.icon(w.icon, 16) + '<span class="task-label"></span>';
-      btn.querySelector('.task-label').textContent = w.title;
+    const modern = Win.isSeven || Win.isNine;
+    let groups;
+    if (modern) {
+      /* Windows 7 and Windows 9 always combine windows of the same program
+         into one taskbar button, exactly like the shipped shells. */
+      groups = [];
+      const byApp = {};
+      list.forEach(function (w) {
+        let g = byApp[w.appId];
+        if (!g) { g = byApp[w.appId] = { appId: w.appId, wins: [] }; groups.push(g); }
+        g.wins.push(w);
+      });
+    } else {
+      groups = list.map(function (w) { return { appId: w.appId, wins: [w] }; });
+    }
+    groups.forEach(function (g) {
+      const members = g.wins;
+      const activeMember = members.find(function (w) { return w === Win.wm.active() && !w.minimized; });
+      const visible = members.find(function (w) { return !w.minimized; });
+      const top = members.slice().sort(function (a, b) { return b.z - a.z; })[0];
+      const btn = el('button', {
+        class: 'task-btn' + (activeMember ? ' active' : '') + (visible ? ' running' : ''),
+        type: 'button',
+        title: members.map(function (w) { return w.title; }).join('\n')
+      });
+      btn.innerHTML = Win.icon(top.icon, 16) + '<span class="task-label"></span>';
+      btn.querySelector('.task-label').textContent = members.length > 1 ? top.title + ' (' + members.length + ')' : top.title;
       btn.addEventListener('click', function () {
-        if (w.minimized) Win.wm.restore(w);
-        else if (Win.wm.active() === w) Win.wm.minimize(w);
-        else Win.wm.focus(w);
+        if (members.length === 1) {
+          const w = members[0];
+          if (w.minimized) Win.wm.restore(w);
+          else if (Win.wm.active() === w) Win.wm.minimize(w);
+          else Win.wm.focus(w);
+          return;
+        }
+        if (activeMember) {
+          const i = members.indexOf(activeMember);
+          const next = members[(i + 1) % members.length];
+          if (next.minimized) Win.wm.restore(next); else Win.wm.focus(next);
+        } else {
+          const target = visible || top;
+          if (target.minimized) Win.wm.restore(target); else Win.wm.focus(target);
+        }
       });
       btn.addEventListener('contextmenu', function (ev) {
         ev.preventDefault();
-        Win.ui.menu([
-          { label: 'Restore', icon: 'restore', action: function () { Win.wm.restore(w); } },
-          { label: 'Minimize', icon: 'minimize', disabled: w.minimized, action: function () { Win.wm.minimize(w); } },
-          { label: w.maximized ? 'Restore Size' : 'Maximize', icon: 'maximize', action: function () { if (w.maximized) Win.wm.restoreSize(w); else { Win.wm.restore(w); Win.wm.maximize(w); } } },
-          { separator: true },
-          { label: 'Close', icon: 'close', action: function () { Win.wm.close(w); } }
-        ], ev.clientX, ev.clientY);
+        let items;
+        if (members.length > 1) {
+          items = members.map(function (w) {
+            return { label: w.title + (w.minimized ? ' (minimized)' : ''), icon: w.icon, action: function () { Win.wm.restore(w); Win.wm.focus(w); } };
+          });
+          items.push({ separator: true });
+          items.push({ label: 'Minimize all windows', icon: 'minimize', action: function () { members.forEach(function (w) { Win.wm.minimize(w); }); } });
+          items.push({ label: 'Close all windows', icon: 'close', action: function () { members.slice().forEach(function (w) { Win.wm.close(w); }); } });
+        } else {
+          const w = members[0];
+          items = [
+            { label: 'Restore', icon: 'restore', action: function () { Win.wm.restore(w); } },
+            { label: 'Minimize', icon: 'minimize', disabled: w.minimized, action: function () { Win.wm.minimize(w); } },
+            { label: w.maximized ? 'Restore Size' : 'Maximize', icon: 'maximize', action: function () { if (w.maximized) Win.wm.restoreSize(w); else { Win.wm.restore(w); Win.wm.maximize(w); } } },
+            { separator: true },
+            { label: 'Close', icon: 'close', action: function () { Win.wm.close(w); } }
+          ];
+        }
+        Win.ui.menu(items, ev.clientX, ev.clientY);
       });
       tasksEl.appendChild(btn);
     });
@@ -682,8 +729,21 @@
 
   function updateClock() {
     if (!clockEl) return;
-    clockEl.textContent = U.fmtTime(Date.now());
-    clockEl.title = U.fmtDateLong(Date.now());
+    const now = Date.now();
+    if (Win.isSeven || Win.isNine) {
+      if (!clockEl._dual) {
+        clockEl._dual = true;
+        clockEl.innerHTML = '<span class="clock-time"></span><span class="clock-date"></span>';
+      }
+      const time = clockEl.querySelector('.clock-time');
+      const date = clockEl.querySelector('.clock-date');
+      if (time) time.textContent = U.fmtTime(now);
+      if (date) date.textContent = new Date(now).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' });
+    } else {
+      clockEl._dual = false;
+      clockEl.textContent = U.fmtTime(now);
+    }
+    clockEl.title = U.fmtDateLong(now);
   }
 
   function buildQuick() {
@@ -739,6 +799,14 @@
     document.getElementById('tray-volume').innerHTML = Win.icon('volume', 16);
     document.getElementById('tray-network').innerHTML = Win.icon('network', 16);
     buildQuick();
+    if (Win.isSeven || Win.isNine) {
+      const edge = el('button', {
+        class: 'show-desktop-edge', type: 'button', title: 'Show desktop',
+        'aria-label': 'Show desktop'
+      });
+      edge.addEventListener('click', function (ev) { ev.stopPropagation(); showDesktop(); });
+      document.getElementById('taskbar').appendChild(edge);
+    }
     startBtn.addEventListener('click', function (ev) { ev.stopPropagation(); toggleStart(); });
     startBtn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); Win.ui.menu([{ label: 'Open Start Menu', icon: 'start', action: toggleStart }], ev.clientX, ev.clientY); });
 

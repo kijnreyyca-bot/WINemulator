@@ -17,6 +17,12 @@
     return { w: d.clientWidth || innerWidth, h: d.clientHeight || (innerHeight - 30) };
   }
   function sync() { if (Win.taskbar) Win.taskbar.sync(); }
+  /* Aero Snap (and its Windows 9 equivalent) arrived long after the classic
+     shells, so 98/2000/XP and VI OS only move windows while dragging. */
+  function supportsSnap() { return Win.isSeven || Win.isNine; }
+  function prefersAnimation() {
+    return Win.store.get('animations') !== false && (Win.isSeven || Win.isNine || Win.isMac);
+  }
   function topVisible() {
     let best = null;
     wins.forEach(function (w) {
@@ -222,9 +228,17 @@
     sync();
   }
 
+  function animateRect(w) {
+    if (!prefersAnimation()) return;
+    w.el.classList.add('rect-anim');
+    clearTimeout(w._rectTimer);
+    w._rectTimer = setTimeout(function () { w.el.classList.remove('rect-anim'); }, 190);
+  }
+
   function maximize(w) {
     if (!w || w.maximized || w.app.resizable === false) return;
     w.prevRect = { left: w.rect.left, top: w.rect.top, width: w.rect.width, height: w.rect.height };
+    animateRect(w);
     w.maximized = true;
     w.el.classList.add('maximized');
     w.minimized = false;
@@ -237,6 +251,7 @@
 
   function restoreSize(w) {
     if (!w || !w.maximized) return;
+    animateRect(w);
     w.maximized = false;
     w.el.classList.remove('maximized');
     if (w.prevRect) {
@@ -276,6 +291,10 @@
       nx = U.clamp(start.l + dx, -w.rect.width + 110, d.w - 110);
       ny = U.clamp(start.t + dy, 0, d.h - 32);
       if (!raf) raf = requestAnimationFrame(apply);
+      if (!supportsSnap()) {
+        if (zone) { zone = null; hideSnap(); }
+        return;
+      }
       const dr = desk().getBoundingClientRect();
       const nextZone = (e.clientY <= dr.top + 8) ? 'max' :
         (e.clientX <= dr.left + 8) ? 'left' :
@@ -387,7 +406,8 @@
     if (!altList.length) return false;
     if (altIndex >= altList.length) altIndex = 0;
     const box = document.getElementById('alttab');
-    box.innerHTML = '<div class="alttab-title">Switch to</div><div class="alttab-items"></div><div class="alttab-hint">Hold Alt, press Tab, then release Alt</div>';
+    box.innerHTML = '<div class="alttab-title">Switch to</div><div class="alttab-items"></div><div class="alttab-hint">' +
+      (Win.isMac ? 'Hold \u2318, press Tab, then release \u2318' : 'Hold Alt, press Tab, then release Alt') + '</div>';
     const items = box.querySelector('.alttab-items');
     altList.forEach(function (w, i) {
       const item = el('div', { class: 'alttab-item' + (i === altIndex ? ' active' : '') });
@@ -415,7 +435,8 @@
     box.querySelectorAll('.alttab-item').forEach(function (n, i) { n.classList.toggle('active', i === altIndex); });
   }
   window.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Tab' && ev.altKey && !document.querySelector('.modal-overlay')) {
+    const switcherMod = ev.altKey || (Win.isMac && ev.metaKey);
+    if (ev.key === 'Tab' && switcherMod && !document.querySelector('.modal-overlay')) {
       ev.preventDefault();
       if (!altOpen) { altOpen = true; altIndex = 0; if (!buildAlt()) { altOpen = false; return; } }
       else cycleAlt(ev.shiftKey ? -1 : 1);
@@ -427,7 +448,7 @@
     }
   }, true);
   window.addEventListener('keyup', function (ev) {
-    if (altOpen && (ev.key === 'Alt' || !ev.altKey)) commitAlt();
+    if (altOpen && (ev.key === 'Alt' || ev.key === 'Meta' || (!ev.altKey && !ev.metaKey))) commitAlt();
   }, true);
   window.addEventListener('blur', function () { if (altOpen) commitAlt(); });
 

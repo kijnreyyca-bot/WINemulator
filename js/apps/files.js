@@ -17,7 +17,7 @@
   function isTrash(p) { return p === TRASH; }
   function displayName(p) {
     if (isTrash(p)) return 'Trash';
-    if (p === 'C:\\') return 'Macintosh HD';
+    if (p === 'C:\\') return 'VI HD';
     if (p === HOME) return 'User';
     if (p === HOME + '\\Desktop') return 'Desktop';
     return Win.fs.baseName(p) || p;
@@ -113,7 +113,7 @@
           b.addEventListener('click', function () { navigate(b.dataset.path); });
         });
         const loc = [
-          { label: 'Macintosh HD', path: 'C:\\', icon: 'drive-mac' },
+          { label: 'VI HD', path: 'C:\\', icon: 'drive-mac' },
           { label: 'Home', path: HOME, icon: 'user-avatar' },
           { label: 'Recent', path: '::recent', icon: 'search' },
           { label: 'Trash', path: TRASH, icon: 'trash' }
@@ -123,7 +123,7 @@
         }).join('');
         sideLocEl.innerHTML = loc;
         sideLocEl.querySelectorAll('button').forEach(function (b, i) {
-          const labels = ['Macintosh HD', 'Home', 'Recent', 'Trash'];
+          const labels = ['VI HD', 'Home', 'Recent', 'Trash'];
           b.querySelector('span').textContent = labels[i];
           b.addEventListener('click', function () { navigate(b.dataset.path); });
         });
@@ -153,7 +153,7 @@
         let acc = '';
         parts.forEach(function (part, i) {
           if (i) crumbsEl.appendChild(el('span', { text: ' › ' }));
-          const label = (i === 0 && part === 'C:') ? 'Macintosh HD' : part;
+          const label = (i === 0 && part === 'C:') ? 'VI HD' : part;
           if (path === 'C:\\' || isTrash(path) || path === '::recent') {
             crumbsEl.appendChild(el('span', { text: label }));
           } else {

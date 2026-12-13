@@ -482,6 +482,7 @@
 }
 .set-wall-prev.w-solid { background: var(--solid-wall, #008080); }
 .set-wall-prev.w-bliss { background: url("../assets/bliss.svg") center center / cover no-repeat; }
+.set-wall-prev.w-w2k { background: url("../assets/w2k.svg") center center / cover no-repeat; }
 .set-wall-name { font-size: 10px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .set-preview {

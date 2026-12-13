@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/xp.css">
   <link rel="stylesheet" href="css/win7.css">
   <link rel="stylesheet" href="css/win10.css">
+  <link rel="stylesheet" href="css/win98.css">
   <link rel="stylesheet" href="css/w2k.css">
   <link rel="stylesheet" href="css/vi.css">
 </head>
@@ -38,13 +39,14 @@
 
       /* Give each desktop its own default look the first time it is opened. */
       var genericWalls = ['teal', 'clouds', 'azure', 'sunset', 'graphite', 'grid', 'solid'];
+      var plainWalls = ['clouds', 'azure', 'sunset', 'graphite', 'solid'];
       var conf = {
         mac: { theme: 'vi', wall: 'gate', themes: ['vi', 'vi-dark', 'vi-graphite'], walls: ['gate', 'dune', 'aurora', 'graphite', 'solid'] },
-        '9': { theme: 'win10', wall: 'hero', themes: ['win10', 'win10mint', 'win10violet'], walls: genericWalls.concat(['hero']) },
-        '7': { theme: 'aero', wall: 'harmony', themes: ['aero', 'frost', 'dusk'], walls: genericWalls.concat(['harmony']) },
-        '2k': { theme: 'classic', wall: 'teal', themes: ['classic', 'platinum', 'midnight'], walls: genericWalls },
+        '9': { theme: 'win10', wall: 'hero', themes: ['win10', 'win10mint', 'win10violet'], walls: ['hero'].concat(plainWalls, ['grid']) },
+        '7': { theme: 'aero', wall: 'harmony', themes: ['aero', 'frost', 'dusk'], walls: ['harmony'].concat(plainWalls) },
+        '2k': { theme: 'classic', wall: 'w2k', themes: ['classic'], walls: ['w2k'].concat(plainWalls) },
         dos: { theme: 'classic', wall: 'teal', themes: ['classic', 'platinum', 'midnight'], walls: genericWalls },
-        xp: { theme: 'xp', wall: 'bliss', themes: ['xp', 'olive', 'silver'], walls: genericWalls.concat(['bliss']) },
+        xp: { theme: 'xp', wall: 'bliss', themes: ['xp', 'olive', 'silver'], walls: ['bliss'].concat(plainWalls) },
         '98': { theme: 'classic', wall: 'teal', themes: ['classic', 'platinum', 'midnight'], walls: genericWalls }
       }[os];
       try {
@@ -138,8 +140,8 @@
   <script src="js/apps/paint.js"></script>
   <script src="js/apps/calc.js"></script>
   <script src="js/apps/terminal.js"></script>
-  <script src="js/apps/langs-core.js?v=81"></script>
-  <script src="js/apps/langs.js?v=81"></script>
+  <script src="js/apps/langs-core.js?v=83"></script>
+  <script src="js/apps/langs.js?v=83"></script>
   <script src="js/apps/runner.js"></script>
   <script src="js/apps/driving.js"></script>
   <script src="js/apps/eaglercraft.js"></script>

@@ -11,22 +11,36 @@
     { id: 'system', label: 'System', icon: 'computer' },
     { id: 'about', label: 'About', icon: 'flag' }
   ];
-  const WALLS = (Win.isMac ? [
-    { id: 'gate', name: 'Golden Gate' },
-    { id: 'dune', name: 'Dune' },
-    { id: 'aurora', name: 'Aurora' }
-  ] : []).concat([
-    { id: 'teal', name: 'Teal' },
-    { id: 'bliss', name: 'Bliss' },
-    { id: 'harmony', name: 'Harmony' },
-    { id: 'hero', name: 'Hero' },
-    { id: 'clouds', name: 'Clouds' },
-    { id: 'azure', name: 'Azure' },
-    { id: 'sunset', name: 'Sunset' },
-    { id: 'graphite', name: 'Graphite' },
-    { id: 'grid', name: 'Grid' },
-    { id: 'solid', name: 'Solid Color' }
-  ]);
+  const WALL_LIBRARY = {
+    gate: { id: 'gate', name: 'Golden Gate' },
+    dune: { id: 'dune', name: 'Dune' },
+    aurora: { id: 'aurora', name: 'Aurora' },
+    teal: { id: 'teal', name: 'Teal' },
+    w2k: { id: 'w2k', name: 'Windows 2000' },
+    bliss: { id: 'bliss', name: 'Bliss' },
+    harmony: { id: 'harmony', name: 'Harmony' },
+    hero: { id: 'hero', name: 'Hero' },
+    clouds: { id: 'clouds', name: 'Clouds' },
+    azure: { id: 'azure', name: 'Azure' },
+    sunset: { id: 'sunset', name: 'Sunset' },
+    graphite: { id: 'graphite', name: 'Graphite' },
+    grid: { id: 'grid', name: 'Grid' },
+    solid: { id: 'solid', name: 'Solid Color' }
+  };
+  /* Every OS lists only wallpapers the shell actually keeps, so a pick can
+     never silently fall back to the default after a reload. */
+  const WALLS = (Win.isMac
+    ? ['gate', 'dune', 'aurora', 'graphite', 'solid']
+    : Win.is2000
+      ? ['w2k', 'clouds', 'azure', 'sunset', 'graphite', 'solid']
+      : Win.isXP
+        ? ['bliss', 'clouds', 'azure', 'sunset', 'graphite', 'solid']
+        : Win.isSeven
+          ? ['harmony', 'clouds', 'azure', 'sunset', 'graphite', 'solid']
+          : Win.isNine
+            ? ['hero', 'clouds', 'azure', 'sunset', 'graphite', 'grid', 'solid']
+            : ['teal', 'clouds', 'azure', 'sunset', 'graphite', 'grid', 'solid']
+  ).map(function (id) { return WALL_LIBRARY[id]; });
   const SOUND_TESTS = ['startup', 'ding', 'notify', 'click', 'open', 'menu', 'error', 'win', 'explode', 'save'];
   const SOLIDS = ['#008080', '#1e5891', '#0a6b6b', '#5a2c52', '#2a2f36', '#3f7cbe', '#005c5c', '#4b3f72'];
 
@@ -35,6 +49,7 @@
     if (wall === 'dune') return 'linear-gradient(170deg, #2d3d62 0%, #8a5a72 38%, #d98b64 66%, #f1c48d 100%)';
     if (wall === 'aurora') return 'linear-gradient(160deg, #0b1530 0%, #17234c 45%, #251a45 100%)';
     if (wall === 'bliss') return 'url("assets/bliss.svg") center / cover no-repeat';
+    if (wall === 'w2k') return 'url("assets/w2k.svg") center / cover no-repeat';
     if (wall === 'harmony') return 'url("assets/harmony.svg") center / cover no-repeat';
     if (wall === 'hero') return 'url("assets/hero.svg") center / cover no-repeat';
     if (wall === 'clouds') {

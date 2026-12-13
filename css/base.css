@@ -1,9 +1,21 @@
 /* WINemulator — base chrome, controls, menus, dialogs */
+
+/* The supplied Microsoft Sans Serif recreation is used by the classic
+   Windows shells (98/2000). It only contains the basic Latin set, so every
+   stack keeps Tahoma and the platform UI font behind it as a fallback. */
+@font-face {
+  font-family: "MS Sans Serif Web";
+  src: url("../assets/fonts/ms-sans-serif.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root { color-scheme: light; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  --font: Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;
+  --font: "MS Sans Serif Web", "MS Sans Serif", Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;
   --mono: Consolas, "Lucida Console", "Courier New", monospace;
   --face: #c0c0c0;
   --face-hi: #dfdfdf;
@@ -30,7 +42,7 @@ body {
   --check: #000000;
   --taskbar-h: 32px;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text);
   background: #000;
   overflow: hidden;

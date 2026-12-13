@@ -79,7 +79,7 @@
       let done = false;
       const z = ++zTop;
       const overlay = el('div', { class: 'modal-overlay', style: { zIndex: z } });
-      const win = el('div', { class: 'dialog window' + (opts.className ? ' ' + opts.className : ''), role: 'dialog', 'aria-modal': 'true' });
+      const win = el('div', { class: 'dialog window active' + (opts.className ? ' ' + opts.className : ''), role: 'dialog', 'aria-modal': 'true' });
       win.style.width = (opts.width || 380) + 'px';
       const title = el('div', { class: 'titlebar' });
       title.innerHTML = '<span class="titlebar-icon">' + Win.icon(opts.icon || 'info', 16) + '</span><span class="titlebar-title"></span>';
@@ -211,7 +211,7 @@
       const filters = (opts.filters || []).map(function (e) { return String(e).toLowerCase().replace(/^\./, ''); });
       const z = ++zTop;
       const overlay = el('div', { class: 'modal-overlay', style: { zIndex: z } });
-      const win = el('div', { class: 'file-dialog window' });
+      const win = el('div', { class: 'file-dialog window active' });
       win.style.width = 'min(680px, 94vw)';
       win.innerHTML =
         '<div class="titlebar"><span class="titlebar-icon">' + Win.icon(mode === 'save' ? 'save' : 'open', 16) + '</span>' +

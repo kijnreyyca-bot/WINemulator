@@ -1,7 +1,7 @@
 /* WINemulator — offline cache */
 'use strict';
 
-const CACHE = 'winemulator-v81';
+const CACHE = 'winemulator-v83';
 const CORE = [
   './',
   './index.html',
@@ -10,16 +10,19 @@ const CORE = [
   './assets/favicon.svg',
   './assets/favicon.png',
   './assets/favicon.ico',
+  './assets/fonts/ms-sans-serif.ttf',
   './assets/bliss.svg',
   './assets/harmony.svg',
   './assets/hero.svg',
   './assets/vi-gate.svg',
+  './assets/w2k.svg',
   './css/base.css',
   './css/desktop.css',
   './css/apps.css',
   './css/xp.css',
   './css/win7.css',
   './css/win10.css',
+  './css/win98.css',
   './css/w2k.css',
   './css/selector.css',
   './css/vi.css',
@@ -47,8 +50,8 @@ const CORE = [
   './js/apps/calc.js',
   './js/apps/minesweeper.js',
   './js/apps/terminal.js',
-  './js/apps/langs-core.js?v=81',
-  './js/apps/langs.js?v=81',
+  './js/apps/langs-core.js?v=83',
+  './js/apps/langs.js?v=83',
   './js/apps/runner.js',
   './js/apps/eaglercraft.js',
   './js/apps/driving.js',

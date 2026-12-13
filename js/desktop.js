@@ -140,7 +140,7 @@
     const recycleCount = Win.fs.recycleCount();
     if (Win.isMac) {
       return [
-        { id: 'computer', label: 'Macintosh HD', icon: 'drive-mac', open: function () { openPath('::computer'); }, special: true },
+        { id: 'computer', label: 'VI HD', icon: 'drive-mac', open: function () { openPath('::computer'); }, special: true },
         { id: 'user', label: Win.store.get('lastUser') || 'User', icon: 'user-avatar', open: function () { openPath('C:\\Users\\User'); }, special: true },
         { id: 'documents', label: 'Documents', icon: 'documents', open: function () { openPath('C:\\Users\\User\\Documents'); }, special: true },
         { id: 'surf', label: 'Surf', icon: 'surf', open: function () { Win.wm.open('surf'); }, special: true },
@@ -279,8 +279,12 @@
     node.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
       const start = { x: ev.clientX, y: ev.clientY, left: parseInt(node.style.left, 10), top: parseInt(node.style.top, 10) };
-      selected.clear();
-      selected.add(ic.id);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (selected.has(ic.id)) selected.delete(ic.id); else selected.add(ic.id);
+      } else if (!selected.has(ic.id)) {
+        selected.clear();
+        selected.add(ic.id);
+      }
       paintSelection();
       node.focus({ preventScroll: true });
       let raf = 0, nx = start.left, ny = start.top;
@@ -446,15 +450,17 @@
     }
     let wall = s.wallpaper || 'teal';
     if (Win.isXP && wall === 'teal') wall = 'bliss';
-    ['wall-teal', 'wall-clouds', 'wall-azure', 'wall-sunset', 'wall-graphite', 'wall-grid', 'wall-solid', 'wall-bliss', 'wall-harmony', 'wall-hero', 'wall-gate', 'wall-dune', 'wall-aurora'].forEach(function (c) {
+    ['wall-teal', 'wall-clouds', 'wall-azure', 'wall-sunset', 'wall-graphite', 'wall-grid', 'wall-solid', 'wall-bliss', 'wall-harmony', 'wall-hero', 'wall-gate', 'wall-dune', 'wall-aurora', 'wall-w2k'].forEach(function (c) {
       document.body.classList.remove(c);
     });
     if (Win.isMac) {
       if (['gate', 'dune', 'aurora', 'graphite', 'solid'].indexOf(wall) < 0) wall = 'gate';
     } else if (['gate', 'dune', 'aurora'].indexOf(wall) > -1) wall = 'teal';
+    if (Win.is2000 && wall === 'teal') wall = 'w2k';
     if (Win.isSeven && (wall === 'teal' || wall === 'bliss')) wall = 'harmony';
     if (Win.isNine && (wall === 'teal' || wall === 'bliss' || wall === 'harmony')) wall = 'hero';
     if (Win.isXP && (wall === 'teal' || wall === 'harmony')) wall = 'bliss';
+    if (!Win.is2000 && wall === 'w2k') wall = Win.isXP ? 'bliss' : (Win.isSeven ? 'harmony' : (Win.isNine ? 'hero' : (Win.isMac ? 'gate' : 'teal')));
     if (!Win.isXP && !Win.isSeven && !Win.isNine && !Win.isMac && (wall === 'bliss' || wall === 'harmony' || wall === 'hero')) wall = 'teal';
     document.body.classList.add('wall-' + wall);
     document.body.style.setProperty('--solid-wall', s.solid || '#008080');
@@ -533,6 +539,39 @@
     }
     if (modal) return;
     const typing = U.isTyping(ev.target);
+    if (ev.altKey && ev.key === 'F4') {
+      ev.preventDefault();
+      const active = Win.wm.active();
+      if (active) Win.wm.close(active);
+      return;
+    }
+    if (ev.key === 'F11') {
+      ev.preventDefault();
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      else document.documentElement.requestFullscreen().catch(function () {});
+      return;
+    }
+    if (ev.ctrlKey && ev.key === 'Escape') { ev.preventDefault(); if (Win.taskbar) Win.taskbar.toggleStart(); return; }
+    if (Win.isMac && ev.metaKey && !ev.altKey && !ev.ctrlKey) {
+      const k = ev.key.toLowerCase();
+      if (k === 'q' || k === 'w') { ev.preventDefault(); const w = Win.wm.active(); if (w) Win.wm.close(w); return; }
+      if (k === 'm') { ev.preventDefault(); const w = Win.wm.active(); if (w) Win.wm.minimize(w); return; }
+      if (k === 'o') { ev.preventDefault(); Win.wm.open('explorer', { path: 'C:\\' }); return; }
+    }
+    if (!typing && ev.metaKey && !ev.altKey) {
+      const k = ev.key.toLowerCase();
+      if (k === 'e') { ev.preventDefault(); Win.wm.open('explorer', { path: Win.isNT ? 'C:\\' : 'C:\\' }); return; }
+      if (k === 'r') { ev.preventDefault(); Win.ui.runDialog(); return; }
+      if (k === 'd') { ev.preventDefault(); if (Win.taskbar) Win.taskbar.showDesktop(); return; }
+      if (k === 'l') { ev.preventDefault(); if (Win.boot) Win.boot.logoff(); return; }
+    }
+    if (!typing && !Win.wm.active() && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') {
+      ev.preventDefault();
+      selected.clear();
+      collectIcons().forEach(function (ic) { selected.add(ic.id); });
+      paintSelection();
+      return;
+    }
     if (ev.ctrlKey && ev.altKey && ev.key.toLowerCase() === 's') { ev.preventDefault(); if (Win.taskbar) Win.taskbar.toggleStart(); return; }
     if (ev.ctrlKey && ev.altKey && ev.key.toLowerCase() === 'w') { ev.preventDefault(); const w = Win.wm.active(); if (w) Win.wm.close(w); return; }
     if (ev.ctrlKey && ev.altKey && ev.key.toLowerCase() === 't') { ev.preventDefault(); Win.wm.open('taskmgr'); return; }
@@ -546,9 +585,18 @@
     if (typing) return;
     if (ev.ctrlKey && ev.altKey && ev.key.toLowerCase() === 'f') { ev.preventDefault(); renderIcons(); return; }
     if (ev.key === 'Delete' && selected.size) {
-      const id = Array.from(selected)[0];
-      const ic = collectIcons().find(function (i) { return i.id === id; });
-      if (ic && ic.path) { ev.preventDefault(); deleteItem(ic); }
+      const targets = collectIcons().filter(function (i) { return selected.has(i.id) && i.path; });
+      if (!targets.length) return;
+      ev.preventDefault();
+      if (targets.length === 1) { deleteItem(targets[0]); return; }
+      Win.ui.confirm('Are you sure you want to send these ' + targets.length + ' items to the Recycle Bin?', 'Confirm Multiple Delete', 'warning').then(function (yes) {
+        if (!yes) return;
+        targets.forEach(function (ic) {
+          try { Win.fs.remove(ic.path); } catch (e) { }
+        });
+        renderIcons();
+        Win.sound.play('click');
+      });
     }
     if (ev.ctrlKey && ev.altKey && ev.key.toLowerCase() === 'n' && selected.size === 1) {
       const id = Array.from(selected)[0];

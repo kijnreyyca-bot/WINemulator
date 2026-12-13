@@ -35,6 +35,7 @@ body.wall-grid #desktop {
   background-size: 32px 32px, 32px 32px, 100% 100%;
 }
 body.wall-solid #desktop { background: var(--solid-wall, #008080); }
+body.wall-w2k #desktop { background: url("../assets/w2k.svg") center center / cover no-repeat; }
 
 /* ------------------------------------------------------------------ icons */
 #icons { position: absolute; inset: 0; z-index: 1; }
@@ -342,6 +343,21 @@ body.icon-dragging, body.icon-dragging * { cursor: grabbing !important; }
 .safe-sub { color: #9a7a3a; font-size: 11px; }
 .safe-actions .btn { min-width: 100px; }
 .safe-hint { color: #6b5a35; font-size: 10px; animation: blink 2s steps(2) infinite; }
+.power-layer.safe-modern .safe-text {
+  font: 300 clamp(18px, 3.2vw, 26px)/1.4 "Segoe UI", Tahoma, sans-serif;
+  color: #ededed; text-shadow: none; letter-spacing: 0;
+}
+.power-layer.safe-modern .safe-sub { color: #9a9a9a; }
+.power-layer.safe-modern .safe-hint { color: #6a6a6a; }
+.power-layer.safe-modern .safe-actions .btn {
+  background: #2b2b2b; color: #f2f2f2;
+  border: 1px solid #5a5a5a; border-radius: 3px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .08);
+}
+body.os-xp .power-layer.safe-modern .safe-text,
+body.os-2k .power-layer.safe-modern .safe-text {
+  font: 400 clamp(17px, 3vw, 24px)/1.45 Tahoma, "MS Sans Serif", sans-serif;
+}
 
 /* ------------------------------------------------------------------- login */
 .login-layer {
@@ -376,12 +392,27 @@ body.icon-dragging, body.icon-dragging * { cursor: grabbing !important; }
 
 /* --------------------------------------------------------------- ms-dos mode */
 .power-layer.safe-off { background: #000; }
-.power-layer.dos-mode { background: #000; color: #c9c9c9; padding: 0; }
-.dos-screen { position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; font: 14px/1.45 var(--mono); overflow: hidden; }
-.dos-out { flex: 1; margin: 0; overflow: auto; white-space: pre-wrap; user-select: text; scrollbar-color: #444 #000; }
+.power-layer.dos-mode { background: #000; color: #c0c0c0; padding: 0; }
+.dos-screen {
+  position: absolute; inset: 0; padding: 12px 16px 8px;
+  display: flex; flex-direction: column;
+  font: 20px/1.3 "Consolas", "Lucida Console", "Courier New", monospace;
+  letter-spacing: .3px; overflow: hidden;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px),
+    #000;
+}
+.dos-out {
+  flex: 1; margin: 0; overflow: auto; white-space: pre-wrap; user-select: text;
+  font: inherit; letter-spacing: inherit; color: inherit;
+  scrollbar-color: #444 #000;
+}
+@media (max-width: 900px), (max-height: 620px) {
+  .dos-screen { font-size: 15px; padding: 10px 12px 6px; }
+}
 .dos-line { display: flex; align-items: center; flex: none; border-top: 1px solid transparent; }
-.dos-prompt { color: #c9c9c9; white-space: pre; }
-.dos-input { flex: 1; background: transparent; border: 0; outline: 0; color: #c9c9c9; font: inherit; caret-color: #c9c9c9; padding: 0; }
+.dos-prompt { color: #c0c0c0; white-space: pre; }
+.dos-input { flex: 1; background: transparent; border: 0; outline: 0; color: #c0c0c0; font: inherit; caret-color: #c0c0c0; padding: 0; }
 .dos-mode ::-webkit-scrollbar { background: #000; width: 12px; }
 .dos-mode ::-webkit-scrollbar-thumb { background: #333; border-color: #555 #000 #000 #555; }
 
@@ -434,7 +465,7 @@ body.icon-dragging, body.icon-dragging * { cursor: grabbing !important; }
   .alttab-item { width: 72px; }
   .toast-root { left: 8px; right: 8px; bottom: calc(var(--taskbar-h) + 8px); }
   .toast { max-width: none; }
-  .dos-screen { padding: 12px; font-size: 12px; }
+  .dos-screen { padding: 12px; font-size: 14px; }
 }
 @media (max-width: 430px) {
   .desk-icon { width: 74px; }

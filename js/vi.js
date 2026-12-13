@@ -116,7 +116,7 @@
     const recent = Win.recent.list().slice(0, 5);
     return {
       vi: [
-        { label: 'About This Mac', icon: 'vi', action: function () { openApp('surf'); setTimeout(function () { const a = Win.wm.active(); if (a && a.api && a.api.go) a.api.go('vi://about'); }, 60); } },
+        { label: 'About This Computer', icon: 'vi', action: function () { openApp('surf'); setTimeout(function () { const a = Win.wm.active(); if (a && a.api && a.api.go) a.api.go('vi://about'); }, 60); } },
         { separator: true },
         { label: 'System Settings…', icon: 'settings-mac', shortcut: '⌘,', action: function () { openApp('settings'); } },
         { label: 'App Library', icon: 'launchpad', action: function () { openLaunchpad(); } },

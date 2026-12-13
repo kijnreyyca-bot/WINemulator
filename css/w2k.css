@@ -1,22 +1,296 @@
-/* Windows 2000 accents */
+/* WINemulator — Windows 2000 Professional classic shell
+   Authentic 5.0 look: grey taskbar, horizontal navy-to-sky caption
+   gradients, Tahoma UI type and compact 3D controls. */
+
 body.os-2k {
+  --font: Tahoma, "MS Sans Serif Web", "MS Sans Serif", Verdana, sans-serif;
+  --mono: "Lucida Console", "Courier New", monospace;
+  --face: #d4d0c8;
+  --face-hi: #ece9e2;
+  --white: #ffffff;
+  --shadow: #808080;
+  --dark: #000000;
+  --text: #000000;
+  --text-dim: #404040;
   --title-a: #0a246a;
-  --title-b: #3a6ea5;
-  --taskbar: #245edb;
+  --title-b: #a6caf0;
+  --title-text: #ffffff;
+  --title-inactive-a: #808080;
+  --title-inactive-b: #c0c0c0;
+  --field-bg: #ffffff;
+  --field-text: #000000;
+  --menu-bg: #d4d0c8;
+  --menu-text: #000000;
+  --sel-bg: #0a246a;
+  --sel-text: #ffffff;
   --desktop-bg: #008080;
+  --taskbar: #d4d0c8;
+  --status-bg: #d4d0c8;
+  --link: #0000ee;
+  --check: #000000;
+  --taskbar-h: 28px;
+  font-family: var(--font);
+  font-size: 11px;
+  letter-spacing: 0;
 }
+
+/* ------------------------------------------------------------ desktop */
+body.os-2k #desktop { background-color: var(--desktop-bg); }
+body.os-2k .desk-icon { width: 76px; gap: 2px; padding: 2px; }
+body.os-2k .desk-icon .di-icon { width: 40px; height: 40px; filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .55)); }
+body.os-2k .desk-icon .di-label {
+  font-family: var(--font); font-size: 11px; line-height: 1.1;
+  text-shadow: 1px 1px 1px #000, -1px 0 1px #000, 0 1px 1px #000;
+}
+body.os-2k .desk-icon.selected .di-label {
+  background: #0a246a; color: #fff; outline: 1px dotted #fff; text-shadow: none;
+}
+
+/* ------------------------------------------------------------ windows */
+body.os-2k .window {
+  border: 2px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  background: var(--face);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080, 3px 4px 0 rgba(0, 0, 0, .3);
+  padding: 0;
+}
+body.os-2k .window.active { box-shadow: inset 1px 1px #fff, inset -1px -1px #808080, 4px 5px 0 rgba(0, 0, 0, .36); }
+body.os-2k .titlebar {
+  height: 20px; padding: 1px 2px 1px 3px; gap: 3px;
+  background: linear-gradient(90deg, #0a246a 0%, #23509a 55%, #6f9fd8 88%, #a6caf0 100%);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 11px; font-weight: 700; letter-spacing: 0;
+  text-shadow: none;
+}
+body.os-2k .window:not(.active) .titlebar {
+  background: linear-gradient(90deg, #808080 0%, #9b9b9b 55%, #b5b5b5 88%, #c0c0c0 100%);
+  color: #d4d0c8;
+}
+body.os-2k .titlebar-icon { filter: none; }
+body.os-2k .titlebar-title { padding-left: 1px; }
+body.os-2k .titlebar-btns { gap: 0; }
+body.os-2k .tb-btn {
+  width: 16px; height: 14px; border-width: 1px;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+  background: var(--face);
+}
+body.os-2k .tb-btn:active {
+  border-color: #000 #dfdfdf #dfdfdf #000;
+  box-shadow: inset 1px 1px #808080;
+}
+body.os-2k .tb-min span { width: 6px; height: 2px; margin-top: 5px; }
+body.os-2k .tb-max span { width: 7px; height: 6px; border-width: 1px; border-top-width: 1px; }
+body.os-2k .tb-close span { width: 7px; height: 7px; }
+body.os-2k .tb-close span::before, body.os-2k .tb-close span::after { top: 3px; width: 8px; height: 1px; }
+body.os-2k .window.maximized .tb-max span {
+  width: 7px; height: 5px; box-shadow: 2px -2px 0 -1px var(--face), 2px -2px 0 0 #000;
+}
+
+/* ------------------------------------------------------------ controls */
+body.os-2k .btn {
+  height: 23px; min-width: 75px; padding: 0 10px;
+  background: var(--face);
+  border: 2px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+  font-size: 11px;
+}
+body.os-2k .btn.default { outline: 1px solid #000; outline-offset: 1px; }
+body.os-2k .btn:active, body.os-2k .btn.pressed {
+  border-color: #000 #dfdfdf #dfdfdf #000;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+}
+body.os-2k .field { border-width: 2px; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px #000; height: 21px; padding: 1px 3px; }
+body.os-2k input[type="checkbox"], body.os-2k input[type="radio"] { width: 13px; height: 13px; }
+body.os-2k .menubar { padding: 1px; }
+body.os-2k .mb-item { padding: 2px 6px; }
+body.os-2k .menu { padding: 2px; min-width: 168px; }
+body.os-2k .menu-item { height: 21px; font-size: 11px; }
+body.os-2k .menu-item .mi-icon { width: 18px; }
+body.os-2k .menu-separator { margin: 2px 1px; }
+body.os-2k .toolbar { min-height: 26px; padding: 1px; }
+body.os-2k .tool-btn { height: 22px; padding: 0 4px; }
+body.os-2k .statusbar { font-size: 11px; padding: 1px; }
+body.os-2k .status-cell { padding: 1px 4px; }
+
+/* --------------------------------------------------------------- taskbar */
 body.os-2k #taskbar {
-  background: linear-gradient(180deg, #245edb 0%, #103786 100%);
-  border-top: 1px solid #5a8ee6;
+  height: 28px; padding: 1px 1px 0; gap: 2px;
+  background: #d4d0c8;
+  border-top: 1px solid #fff;
+  box-shadow: inset 0 1px #dfdfdf;
+  font-size: 11px;
 }
 body.os-2k .start-button {
-  background: linear-gradient(180deg, #3a7bd5 0%, #1a4fa0 100%);
-  color: #fff;
-  border: 1px solid #0a2f7a;
+  height: 22px; padding: 0 6px 0 3px; gap: 3px;
+  background: #d4d0c8; color: #000;
+  border: 1px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
   border-radius: 0;
-  font-weight: 700;
+  font-family: var(--font);
+  font-size: 11px; font-weight: 700; font-style: normal;
+  text-shadow: none;
 }
-body.os-2k .start-button .start-label { color: #fff; }
-body.os-2k .window { border: 2px solid #0a246a; }
-body.os-2k .titlebar { background: linear-gradient(180deg, #0a246a, #3a6ea5); }
-body.os-2k .titlebar.inactive { background: linear-gradient(180deg, #808080, #b5b5b5); }
+body.os-2k .start-button:hover { background: #e0dcd4; }
+body.os-2k .start-button.pressed {
+  border-color: #000 #dfdfdf #dfdfdf #000;
+  box-shadow: inset 1px 1px #808080;
+  background: #d4d0c8;
+}
+body.os-2k .start-button .ico { filter: none; }
+body.os-2k .quicklaunch { padding: 0 1px; }
+body.os-2k .ql-btn { width: 22px; height: 22px; }
+body.os-2k .ql-grip { height: 20px; }
+body.os-2k .tasks { gap: 2px; }
+body.os-2k .task-btn {
+  height: 22px; flex: 0 1 158px;
+  background: #d4d0c8;
+  border: 1px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+  color: #000; font-size: 11px; font-weight: 400;
+}
+body.os-2k .task-btn:hover { background: #e0dcd4; }
+body.os-2k .task-btn.active {
+  border-color: #000 #dfdfdf #dfdfdf #000;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+  background: #d4d0c8;
+  background-image: repeating-conic-gradient(rgba(0, 0, 0, .06) 0% 25%, transparent 0% 50%);
+  background-size: 2px 2px;
+  font-weight: 700;
+  padding-top: 1px;
+}
+body.os-2k .tray {
+  padding: 0 2px 0 4px;
+  border-left: 1px solid #808080;
+  box-shadow: inset 1px 0 #fff;
+}
+body.os-2k .tray-btn { width: 20px; }
+body.os-2k .tray-clock { min-width: 55px; font-size: 11px; padding: 0 5px; }
+
+/* ------------------------------------------------------------ start menu */
+body.os-2k .start-menu {
+  left: 2px; bottom: calc(var(--taskbar-h) + 2px);
+  width: 250px;
+  background: #d4d0c8;
+  border-width: 2px;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080, 4px 4px 0 rgba(0, 0, 0, .3);
+  padding: 0;
+}
+body.os-2k .sm-banner {
+  width: 26px;
+  background: linear-gradient(180deg, #0a246a 0%, #23509a 52%, #6f9fd8 82%, #a6caf0 100%);
+  border-right: 1px solid #000;
+}
+body.os-2k .sm-banner-inner { padding: 8px 0; }
+body.os-2k .sm-b1 { font-size: 15px; color: #fff; }
+body.os-2k .sm-b2 { font-size: 9px; color: #dbeaff; }
+body.os-2k .sm-b3 { font-size: 13px; color: #fff; letter-spacing: .5px; }
+body.os-2k .sm-list { padding: 2px 2px 2px; }
+body.os-2k .sm-item { min-height: 22px; padding: 1px 3px; gap: 5px; }
+body.os-2k .sm-item .sm-icon { width: 20px; height: 20px; }
+body.os-2k .sm-item .sm-label { font-size: 11px; }
+body.os-2k .sm-item:hover, body.os-2k .sm-item:focus, body.os-2k .sm-item.has-sub:hover { background: #0a246a; color: #fff; }
+body.os-2k .sm-footer { display: none; }
+body.os-2k .calendar-pop, body.os-2k .volume-pop { padding: 5px; }
+
+/* ----------------------------------------------------------- boot / login */
+body.os-2k .login-layer {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(120, 170, 240, .2), transparent 58%),
+    linear-gradient(180deg, #0a1e3f 0%, #123a6d 55%, #2a5b9a 100%);
+}
+body.os-2k .login-brand { font-size: 14px; margin-bottom: 34px; }
+body.os-2k .login-welcome { font-size: 26px; font-weight: 400; }
+body.os-2k .login-user { border-radius: 0; }
+
+/* Windows 2000 boot screen: light background, centered flag/wordmark and the
+   full-width gradient band with a determinate blue progress bar. */
+.w2k-boot-splash {
+  position: absolute; inset: 0; background: #f4f4f4; color: #111;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 24px 24px 22vh;
+}
+.w2k-boot-brand { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.w2k-boot-flag { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); }
+.w2k-boot-words { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
+.w2k-boot-ms { font-size: 13px; color: #444; letter-spacing: .3px; }
+.w2k-boot-win {
+  font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: -.6px;
+  color: #1c1c1c; text-shadow: 0 1px 0 #fff;
+}
+.w2k-boot-win b { font-weight: 700; }
+.w2k-boot-ed { font-size: 13px; letter-spacing: 5px; text-transform: uppercase; color: #555; }
+.w2k-boot-bar {
+  position: absolute; left: 0; right: 0; bottom: 13vh; height: 24px;
+  display: flex; align-items: center; justify-content: center; gap: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #dedede 46%, #bdbdbd 52%, #ededed 100%);
+  border-top: 1px solid #fff; border-bottom: 1px solid #a8a8a8;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #f8f8f8;
+}
+.w2k-boot-bar i {
+  width: 11px; height: 9px; background: #2a5fb4;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .35);
+  opacity: .1; animation: w2k-seg 1.9s steps(1) infinite;
+}
+.w2k-boot-bar i:first-child { margin-left: 0; }
+@keyframes w2k-seg { 0%, 12% { opacity: 1; } 22%, 100% { opacity: .1; } }
+.w2k-boot-copy { position: absolute; bottom: 7.5vh; font-size: 10px; color: #666; }
+.w2k-boot-hint { position: absolute; bottom: 4vh; font-size: 11px; color: #777; }
+
+/* Windows 2000 logon: classic grey "Log On to Windows" dialog. */
+.w2k-logon {
+  width: min(432px, 92vw);
+  background: #d4d0c8; color: #000;
+  border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080, 6px 8px 0 rgba(0, 0, 0, .26);
+  font-family: Tahoma, "MS Sans Serif Web", "MS Sans Serif", Verdana, sans-serif;
+  font-size: 11px;
+}
+.w2k-logon-cap {
+  height: 20px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2px 0 4px; color: #fff; font-weight: 700; font-size: 11px;
+  background: linear-gradient(90deg, #0a246a 0%, #23509a 55%, #6f9fd8 88%, #a6caf0 100%);
+}
+.w2k-cap-x {
+  width: 16px; height: 14px; line-height: 12px; text-align: center; font-weight: 700;
+  background: #d4d0c8; color: #000; border: 1px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+}
+.w2k-logon-body { padding: 12px 14px 10px; }
+.w2k-logon-brand {
+  display: flex; align-items: center; gap: 10px; padding: 0 0 12px;
+  margin-bottom: 12px; border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 #fff;
+}
+.w2k-logon-id { display: flex; flex-direction: column; line-height: 1.25; }
+.w2k-logon-id b { font-weight: 400; }
+.w2k-logon-id span { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+.w2k-logon-id em { font-style: normal; }
+.w2k-logon-fields { display: flex; flex-direction: column; gap: 8px; }
+.w2k-row { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; }
+.w2k-row .field { width: 100%; height: 21px; }
+.w2k-logon-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.w2k-logon-actions .login-user {
+  display: inline-flex; width: auto; min-width: 75px; height: 23px; padding: 0 10px;
+  justify-content: center; background: #d4d0c8; color: #000; border-radius: 0;
+  border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+  font-family: inherit; font-size: 11px;
+}
+.w2k-logon-actions .login-user:hover,
+.w2k-logon-actions .login-user:focus-visible {
+  background: #d4d0c8; outline: 1px dotted #000; outline-offset: -3px;
+}
+.w2k-logon-actions .login-user.default { outline: 1px solid #000; outline-offset: 1px; }
+.w2k-logon-help { margin-top: 10px; color: #404040; font-size: 10px; line-height: 1.35; }
+.w2k-logon-foot {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 4px 6px; font-size: 10px; color: #333;
+  border-top: 1px solid #fff; box-shadow: inset 0 1px #808080;
+}

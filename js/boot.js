@@ -54,10 +54,9 @@
 
   function sevenSplashMarkup() {
     return '<div class="w7-boot-splash">' +
-      '<div class="w7-boot-orb">' + Win.icon('orb', 74) + '</div>' +
+      '<div class="w7-boot-orb"><i></i><i></i><i></i><i></i></div>' +
       '<div class="w7-boot-word">Starting Windows</div>' +
       '<div class="w7-boot-sub">Windows 7 Ultimate &middot; Web Edition</div>' +
-      '<div class="w7-boot-bar"><div class="w7-boot-fill"></div></div>' +
       '<div class="w7-boot-copy">Copyright &copy; 2009&ndash;2026 WINemulator Project</div>' +
       '<div class="bs-hint w7-boot-hint"></div>' +
       '</div>';
@@ -75,12 +74,16 @@
   }
 
   function twentySplashMarkup() {
-    return '<div class="xp-boot-splash">' +
-      '<div class="xp-logo"><span class="xp-ms">Microsoft</span><span class="xp-win">Windows</span><span class="xp-xp">2000</span></div>' +
-      '<div class="xp-boot-sub">Professional &middot; Web Edition</div>' +
-      '<div class="xp-progress"></div>' +
-      '<div class="xp-boot-copy">Copyright &copy; 1985\u20132026 WINemulator Project</div>' +
-      '<div class="bs-hint xp-boot-hint"></div>' +
+    let bar = '';
+    for (let i = 0; i < 16; i++) bar += '<i style="animation-delay:' + (i * 90) + 'ms"></i>';
+    return '<div class="w2k-boot-splash">' +
+      '<div class="w2k-boot-brand"><div class="w2k-boot-flag">' + Win.icon('flag', 66) + '</div>' +
+      '<div class="w2k-boot-words"><span class="w2k-boot-ms">Microsoft</span>' +
+      '<span class="w2k-boot-win">Windows <b>2000</b></span>' +
+      '<span class="w2k-boot-ed">Professional</span></div></div>' +
+      '<div class="w2k-boot-bar">' + bar + '</div>' +
+      '<div class="w2k-boot-copy">Copyright &copy; 1985\u20132026 WINemulator Project</div>' +
+      '<div class="bs-hint w2k-boot-hint"></div>' +
       '</div>';
   }
 
@@ -237,14 +240,20 @@
         '</div>';
     } else if (Win.is2000) {
       loginLayer.innerHTML =
-        '<div class="login-box xp-login-box">' +
-        '<div class="login-brand">' + Win.icon('flag', 34) + '<span class="xp-login-word"><b>Microsoft</b> Windows <em>2000</em></span></div>' +
-        '<div class="login-welcome">Welcome</div>' +
-        '<div class="login-sub">To begin, click your user name</div>' +
-        '<button class="login-user" type="button"><span class="lu-pic">' + Win.icon('user', 52) + '</span>' +
-        '<span class="lu-text"><b>User</b><em>Web Edition</em></span><span class="lu-go">&#8250;</span></button>' +
-        '<div class="login-hint">No password is required. Everything stays in your browser.</div>' +
-        '<div class="login-foot"><span>WINemulator 2000</span><span>Professional</span></div>' +
+        '<div class="w2k-logon">' +
+        '<div class="w2k-logon-cap"><span>Log On to Windows</span><span class="w2k-cap-x">&times;</span></div>' +
+        '<div class="w2k-logon-body">' +
+        '<div class="w2k-logon-brand">' + Win.icon('flag', 44) +
+        '<div class="w2k-logon-id"><b>Microsoft</b><span>Windows 2000</span><em>Professional</em></div></div>' +
+        '<div class="w2k-logon-fields">' +
+        '<label class="w2k-row"><span>User name:</span><input class="field" type="text" value="User" spellcheck="false"></label>' +
+        '<label class="w2k-row"><span>Password:</span><input class="field" type="password" spellcheck="false"></label>' +
+        '</div>' +
+        '<div class="w2k-logon-actions"><button class="btn default login-user" type="button">OK</button>' +
+        '<button class="btn w2k-cancel" type="button">Cancel</button></div>' +
+        '<div class="w2k-logon-help">No password is required &mdash; press Enter or click OK. Everything stays in your browser.</div>' +
+        '</div>' +
+        '<div class="w2k-logon-foot"><span>Windows 2000 Professional</span><span>WINemulator Web Edition</span></div>' +
         '</div>';
     } else if (Win.isXP) {
       loginLayer.innerHTML =
@@ -259,19 +268,32 @@
         '</div>';
     } else {
       loginLayer.innerHTML =
-        '<div class="login-box">' +
-        '<div class="login-brand">' + Win.icon('flag', 34) + '<span><b>Microsoft</b> Windows<span class="login-98">98</span></span></div>' +
-        '<div class="login-welcome">Welcome to WINemulator</div>' +
-        '<div class="login-sub">Click your user name to log on.</div>' +
-        '<button class="login-user" type="button"><span class="lu-pic">' + Win.icon('user', 48) + '</span><span class="lu-text"><b>User</b><em>Web Edition</em></span><span class="lu-go">▸</span></button>' +
-        '<div class="login-hint">No password is required. Everything stays in your browser.</div>' +
-        '<div class="login-foot"><span>WINemulator 98</span><span>Second Edition</span></div>' +
+        '<div class="w98-logon">' +
+        '<div class="w98-logon-cap"><span>Enter Network Password</span><span class="w98-cap-x">&times;</span></div>' +
+        '<div class="w98-logon-body">' +
+        '<div class="w98-logon-msg">' + Win.icon('user', 32) +
+        '<p>Enter your user name and password to log on to Windows.<br><span>No password is required in WINemulator.</span></p></div>' +
+        '<div class="w98-fields">' +
+        '<label class="w98-row"><span>User name:</span><input class="field" type="text" value="User" spellcheck="false"></label>' +
+        '<label class="w98-row"><span>Password:</span><input class="field" type="password" spellcheck="false"></label>' +
+        '</div>' +
+        '<div class="w98-btns"><button class="btn default login-user" type="button">OK</button>' +
+        '<button class="btn w2k-cancel" type="button">Cancel</button></div>' +
+        '</div>' +
+        '<div class="w98-logon-foot"><span>WINemulator 98</span><span>Second Edition</span></div>' +
         '</div>';
     }
     loginLayer.hidden = false;
     document.body.classList.add('logged-off');
     loginLayer.querySelector('.login-user').addEventListener('click', doLogin);
-    setTimeout(function () { const b = loginLayer.querySelector('.login-user'); if (b) b.focus(); }, 60);
+    loginLayer.querySelectorAll('input').forEach(function (input) {
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); doLogin(); }
+      });
+    });
+    const cancel = loginLayer.querySelector('.w2k-cancel');
+    if (cancel) cancel.addEventListener('click', doLogin);
+    setTimeout(function () { const b = loginLayer.querySelector('input:not([type="password"]), .login-user'); if (b) b.focus(); }, 60);
   }
 
   function logoff() {
@@ -321,10 +343,11 @@
 
   function safeOff() {
     if (!powerLayer) return;
-    powerLayer.className = 'power-layer safe-off';
+    const modern = Win.isNine || Win.isSeven || Win.isXP || Win.is2000;
+    powerLayer.className = 'power-layer safe-off' + (modern ? ' safe-modern' : ' safe-classic');
     powerLayer.innerHTML =
       '<div class="safe-inner">' +
-      '<div class="safe-text">' + ((Win.isNine || Win.isSeven) ? 'Windows has shut down' : Win.isXP ? 'Windows has shut down' : 'It&rsquo;s now safe to turn off<br>your computer.') + '</div>' +
+      '<div class="safe-text">' + ((Win.isNine || Win.isSeven) ? 'Windows has shut down' : Win.isXP || Win.is2000 ? 'Windows has shut down' : 'It&rsquo;s now safe to turn off<br>your computer.') + '</div>' +
       '<div class="safe-sub">WINemulator has shut down. You can close this tab.</div>' +
       '<div class="safe-actions"><button class="btn safe-restart" type="button">' + Win.icon('restart', 16) + ' Restart</button></div>' +
       '<div class="safe-hint">Or press any key to start again.</div>' +

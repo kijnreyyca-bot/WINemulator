@@ -78,7 +78,7 @@
       '<div class="hlp-note"><b>First time here?</b> Start with the Quick Tour, or just double-click an icon on the desktop. Nothing you do here can break the real computer.</div>' +
       '<div class="hlp-actions">' +
       actionBtn('tour', 'forward', 'Take the tour') +
-      actionBtn('computer', 'computer', Win.isMac ? 'Open Macintosh HD' : 'Open My Computer') +
+      actionBtn('computer', 'computer', Win.isMac ? 'Open VI HD' : 'Open My Computer') +
       actionBtn('welcome-doc', 'textfile', 'Read Welcome.txt') +
       '</div>' +
       '<h2>What you can do today</h2>' +
@@ -121,7 +121,7 @@
       '<h2>4. Right-click almost everything</h2>' +
       '<p>Context menus are everywhere: desktop, files, folders, ' + (Win.isMac ? 'Dock icons' : 'taskbar buttons') + ', the ' + trashName() + '. If you are not sure what an item can do, right-click it.</p>' +
       '<h2>5. Your files are real (sort of)</h2>' +
-      '<p>Open ' + appLink(explorerApp(), explorerName()) + ' or double-click <b>' + (Win.isMac ? 'Macintosh HD' : 'My Computer') + '</b> to browse the virtual <code>C:</code> drive. Files you save from ' + (Win.isMac ? 'Notes and Canvas' : 'Notepad and Paint') + ' appear there. Deleted items go to the ' + trashName() + ' and can be restored.</p>' +
+      '<p>Open ' + appLink(explorerApp(), explorerName()) + ' or double-click <b>' + (Win.isMac ? 'VI HD' : 'My Computer') + '</b> to browse the virtual <code>C:</code> drive. Files you save from ' + (Win.isMac ? 'Notes and Canvas' : 'Notepad and Paint') + ' appear there. Deleted items go to the ' + trashName() + ' and can be restored.</p>' +
       '<h2>6. Make it yours</h2>' +
       '<p>The ' + appLink('settings', settingsName()) + ' changes the theme, wallpaper, sounds, animations and boot behaviour. Changes apply immediately, and they are saved for your next visit.</p>' +
       '<div class="hlp-actions">' +
@@ -175,7 +175,7 @@
   function pageFiles() {
     return '<h1>Files &amp; Storage</h1><p class="hlp-lead">There is one virtual drive, <code>C:</code>, and it lives in your browser.</p>' +
       '<h2>Finding your way around</h2>' +
-      '<p>Double-click <b>' + (Win.isMac ? 'Macintosh HD' : 'My Computer') + '</b> on the desktop, then <b>Local Disk (C:)</b>. ' + explorerName() + ' has an address bar, Back and Forward buttons, and several view modes. Press <code>Backspace</code> to go up one folder, or <code>' + (Win.isMac ? '⌘ Left' : 'Alt+Left') + '</code> to go back.</p>' +
+      '<p>Double-click <b>' + (Win.isMac ? 'VI HD' : 'My Computer') + '</b> on the desktop, then <b>Local Disk (C:)</b>. ' + explorerName() + ' has an address bar, Back and Forward buttons, and several view modes. Press <code>Backspace</code> to go up one folder, or <code>' + (Win.isMac ? '⌘ Left' : 'Alt+Left') + '</code> to go back.</p>' +
       '<p>A few useful places are already there:</p>' +
       '<ul>' +
       (Win.isMac ? '<li><code>C:\\Users\\User</code> — your Home folder, with Documents, Downloads, Pictures and more.</li>' : '') +

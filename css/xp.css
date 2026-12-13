@@ -519,8 +519,9 @@ body.os-xp .login-foot { color: #8fb4e8; }
   body.os-xp .task-btn { height: 29px; }
 }
 @media (max-width: 430px) {
-  body.os-xp .xp-sm-right { display: none; }
-  body.os-xp .xp-sm-left { width: 100%; }
+  body.os-xp .xp-sm-left { width: 54%; }
+  body.os-xp .xp-sm-right { width: 46%; }
+  body.os-xp .xp-sm-item { padding-left: 7px; padding-right: 7px; }
   body.os-xp .desk-icon { width: 76px; }
 }
 

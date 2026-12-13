@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="Windows 2000 wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#08234a"/>
+      <stop offset="0.45" stop-color="#16457f"/>
+      <stop offset="0.78" stop-color="#356ba7"/>
+      <stop offset="1" stop-color="#6ea3d4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.46" r="0.52">
+      <stop offset="0" stop-color="#cfe6ff" stop-opacity="0.22"/>
+      <stop offset="0.6" stop-color="#7fb3e6" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#0a2347" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paneA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d7e9fb"/>
+    </linearGradient>
+    <linearGradient id="paneB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4faff"/>
+      <stop offset="1" stop-color="#bcd8f2"/>
+    </linearGradient>
+    <linearGradient id="fadeLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="800" cy="470" rx="860" ry="620" fill="url(#glow)"/>
+
+  <!-- faint horizon light bands -->
+  <g opacity="0.16">
+    <path d="M0 720 C 260 690 420 748 800 726 C 1120 708 1340 676 1600 702 L1600 1000 L0 1000 Z" fill="#9cc6ee"/>
+    <path d="M0 812 C 300 782 520 838 820 818 C 1130 796 1390 772 1600 796 L1600 1000 L0 1000 Z" fill="#0c2c58" opacity="0.55"/>
+  </g>
+
+  <!-- stylised waving flag -->
+  <g transform="translate(598 214) rotate(-7 202 96)" opacity="0.96">
+    <path d="M0 30 C 56 4 112 40 168 16 C 224 -8 280 24 336 6 L336 112 C 280 130 224 98 168 122 C 112 146 56 110 0 136 Z" fill="#ffffff" opacity="0.14"/>
+    <g transform="translate(20 12)">
+      <path d="M0 18 C 44 -2 92 26 138 8 L138 62 C 92 80 44 52 0 72 Z" fill="url(#paneA)"/>
+      <path d="M150 5 C 194 -13 242 15 288 -3 L288 51 C 242 69 194 41 150 59 Z" fill="url(#paneB)"/>
+      <path d="M0 82 C 44 62 92 90 138 72 L138 120 C 92 138 44 110 0 130 Z" fill="url(#paneB)"/>
+      <path d="M150 69 C 194 51 242 79 288 61 L288 109 C 242 127 194 99 150 117 Z" fill="url(#paneA)"/>
+    </g>
+  </g>
+
+  <!-- wordmark -->
+  <g text-anchor="middle" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" fill="#ffffff">
+    <text x="800" y="514" font-size="30" letter-spacing="7" opacity="0.85">Microsoft</text>
+    <text x="800" y="626" font-size="116" font-weight="bold" letter-spacing="1">Windows</text>
+    <text x="800" y="748" font-size="104" font-weight="bold" letter-spacing="3">2000</text>
+    <text x="800" y="800" font-size="25" letter-spacing="9" opacity="0.8">PROFESSIONAL</text>
+  </g>
+  <rect x="420" y="838" width="760" height="1" fill="url(#fadeLine)"/>
+  <text x="800" y="884" text-anchor="middle" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="20" letter-spacing="5" fill="#e8f3ff" opacity="0.5">WINEMULATOR WEB EDITION</text>
+</svg>

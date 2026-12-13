@@ -12,7 +12,7 @@ A fast, self-contained **VI OS 26 Golden Gate** desktop plus Windows 98, Windows
 
 - **VI OS 26 Golden Gate** — an original mac-style desktop with a translucent menu bar, magnifying Dock, Spotlight, Launchpad, Control Center, calendar clock, rounded windows with left-side traffic lights and right-aligned desk icons. Includes native Files and Surf apps plus VI Light, Dark and Graphite themes.
 - **Windows 98 Second Edition** — the classic teal desktop, grey chrome, original 98-style icons, boot screen, logon and shutdown flows.
-- **Windows 2000 Professional** — the classic NT desktop with the blue taskbar, grey window chrome, 2000 boot splash and logon screen, and the shared Command Prompt.
+- **Windows 2000 Professional** - the classic NT desktop with the silver/grey taskbar, compact Tahoma chrome, 2000 boot splash and logon screen, and the shared Command Prompt.
 - **Windows XP** — a full Luna shell with the Bliss wallpaper, blue gradient title bars, rounded windows, the two-column XP Start menu, XP taskbar, login screen, boot splash and XP icon set. Blue, Olive Green and Silver themes are included.
 - **Windows 7** — the glassy Aero shell with a Superbar taskbar, orb Start menu, live wallpaper thumbnails, Aero Snap, the Command Prompt and PowerShell, and an Aero glass icon set. Blue, Frost and Dusk themes are included.
 - **Windows 9** — a fictional flat, modern desktop in the Windows 10 style: a dark taskbar, square windows with white title bars, an accent-coloured four-pane Start mark (no glossy orb), a tile Start menu with search, flat icons, and a modern Notepad with zoom, dark mode and line-ending indicators. Blue, Mint and Violet themes are included.
@@ -20,7 +20,7 @@ A fast, self-contained **VI OS 26 Golden Gate** desktop plus Windows 98, Windows
 
 ## What is inside
 
-- **Desktop shell** — draggable icons, desktop shortcuts, right-click context menus, wallpapers, VI OS's menu bar and Dock, three Windows 98 themes, a Windows 2000 Classic theme, three XP themes, three Aero themes and three flat Windows 9 themes, CRT mode and an optional FPS meter. VI OS adds the `vi`, `vi-dark` and `vi-graphite` themes with Golden Gate, Dune and Aurora wallpapers.
+- **Desktop shell** - draggable icons, desktop shortcuts, right-click context menus, wallpapers, VI OS's menu bar and Dock, three Windows 98 themes, a Windows 2000 Classic theme, three XP themes, three Aero themes and three flat Windows 9 themes, CRT mode and an optional FPS meter. Each Windows shell ships with its period typography (MS Sans Serif for 98, Tahoma for 2000) and era-correct taskbar, Start menu and window metrics; VI OS adds the `vi`, `vi-dark` and `vi-graphite` themes with Golden Gate, Dune and Aurora wallpapers.
 - **Window manager** — draggable and resizable windows, minimize/maximize/restore, snapping, Alt+Tab or ⌘+Tab, taskbar buttons or Dock indicators, and focus management. VI OS windows use soft shadows, rounded corners, centered titles and left-side traffic-light controls.
 - **Start menu and taskbar** — programs, documents, settings, find, help, run, quick launch, clock with calendar, volume and network trays. Windows XP uses the familiar two-column Start menu; Windows 7 and Windows 9 use searchable Start menus, and Windows 9 adds a tile grid. VI OS replaces them with a menu bar (app menus, Wi-Fi, Bluetooth, Control Center, battery, Spotlight and a calendar clock) and a magnifying Dock with running indicators.
 - **Virtual file system** — a persistent `C:` drive with seeded folders and files, Recycle Bin (called Trash on VI OS), import/export backups and a shared file picker. VI OS users get `C:\Users\User` as a Home folder alongside the classic Windows locations.
@@ -103,10 +103,14 @@ index.html               operating-system selector
 desktop.html             shared desktop shell
 assets/
   vi-gate.svg            original Golden Gate-inspired wallpaper for VI OS
+  w2k.svg                default Windows 2000 wallpaper
+  fonts/ms-sans-serif.ttf  MS Sans Serif used by classic Windows shells
 css/
   base.css               shared chrome and controls
   desktop.css            desktop, windows, taskbar and boot screens
   apps.css               application styles, including Virtual PC
+  win98.css              Windows 98 classic shell, logon and boot visuals
+  w2k.css                Windows 2000 shell, boot splash, logon and wallpaper
   xp.css                 Windows XP Luna theme and XP boot/login visuals
   win7.css               Windows 7 Aero theme and boot/login visuals
   win10.css              Windows 9 flat shell, Start menu and boot visuals

@@ -146,6 +146,13 @@ body.os-9 .task-btn.active {
   font-weight: 400;
   padding-top: 0;
 }
+/* Windows 9 combines windows and shows icon-only task buttons. */
+body.os-9 .task-btn {
+  flex: 0 0 44px; width: 44px; padding: 0;
+  justify-content: center;
+}
+body.os-9 .task-btn .task-label { display: none; }
+body.os-9 .task-btn.running { border-bottom-color: rgba(255, 255, 255, .38); }
 body.os-9 .tray {
   border-left: 0; box-shadow: none;
   padding: 0 4px;
@@ -165,6 +172,7 @@ body.os-9 .start-menu.w10-start {
   left: 0;
   bottom: calc(var(--taskbar-h) + 0px);
   width: 640px;
+  height: min(640px, calc(100vh - var(--taskbar-h) - 4px));
   max-width: calc(100vw - 6px);
   max-height: calc(100vh - var(--taskbar-h) - 4px);
   display: flex;
@@ -388,6 +396,26 @@ body.os-9 .login-layer {
 .w9-login-box .login-user { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #fff; border-radius: 0; }
 .w9-login-box .login-user:hover { background: rgba(0,120,215,.35); border-color: var(--accent); }
 .w9-login-box .lu-text em { color: #9fb0c0; }
+
+/* --------------------------------------------------- tray clock and peek */
+body.os-9 .tray-clock {
+  min-width: 78px;
+  flex-direction: column; align-items: flex-end; justify-content: center; gap: 0;
+  font-size: 12px; line-height: 1.05; padding: 0 10px;
+}
+body.os-9 .tray-clock .clock-time { font-size: 12px; }
+body.os-9 .tray-clock .clock-date { font-size: 10.5px; color: #bdbdbd; }
+body.os-9 .show-desktop-edge {
+  width: 8px; flex: none; height: 100%;
+  padding: 0; margin: 0;
+  border: 0; border-left: 1px solid rgba(255,255,255,.14);
+  background: transparent;
+}
+body.os-9 .show-desktop-edge:hover { background: rgba(255,255,255,.14); }
+body.os-9 .window.rect-anim {
+  transition: left .16s cubic-bezier(.2,.7,.2,1), top .16s cubic-bezier(.2,.7,.2,1),
+              width .16s cubic-bezier(.2,.7,.2,1), height .16s cubic-bezier(.2,.7,.2,1);
+}
 
 /* narrow screens */
 @media (max-width: 720px) {

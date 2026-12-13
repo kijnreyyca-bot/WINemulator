@@ -11,8 +11,12 @@
   font-display: swap;
 }
 
-:root { color-scheme: light; }
+:root { color-scheme: light; --ui-scale: 1.0; --ui-scale-auto: 1.0; }
 *, *::before, *::after { box-sizing: border-box; }
+
+/* --- Display scale --- */
+body { transform: scale(var(--ui-scale)); transform-origin: 0 0; }
+:root { --taskbar-h: calc(32px * var(--ui-scale)); }
 html, body { height: 100%; margin: 0; }
 body {
   --font: "MS Sans Serif Web", "MS Sans Serif", Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;

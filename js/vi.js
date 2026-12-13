@@ -450,6 +450,7 @@
       '<div class="vi-cc-section">' +
         '<div class="vi-cc-row">' + Win.icon('sun', 15) + '<input type="range" id="vi-bri" min="20" max="100" value="' + (Win.store.get('viBrightness') || 100) + '"></div>' +
         '<div class="vi-cc-row">' + Win.icon('speaker', 15) + '<input type="range" id="vi-vol" min="0" max="100" value="' + (Win.store.get('volume') == null ? 70 : Win.store.get('volume')) + '"></div>' +
+        '<div class="vi-cc-row">' + Win.icon('display', 15) + '<input type="range" id="vi-ui-scale" min="0.25" max="2.5" step="0.05" value="' + (Win.store.get('uiScale') || 1.0) + '"></div>' +
       '</div>' +
       '<div class="vi-cc-section"><b>Wallpaper</b><div class="vi-cc-walls">' +
         ['gate', 'dune', 'aurora', 'graphite'].map(function (w) {
@@ -496,6 +497,12 @@
     document.getElementById('vi-bri').addEventListener('input', applyBrightness);
     document.getElementById('vi-vol').addEventListener('input', function () {
       Win.store.set({ volume: parseInt(this.value, 10) });
+    });
+    document.getElementById('vi-ui-scale').addEventListener('input', function () {
+      const val = parseFloat(this.value);
+      Win.store.set({ uiScale: val });
+      document.documentElement.style.setProperty('--ui-scale', val);
+      document.documentElement.style.setProperty('--taskbar-h', 'calc(32px * ' + val + ')');
     });
     const close = function (ev) { if (!cc.contains(ev.target) && ev.target !== anchor) { cc.remove(); document.removeEventListener('pointerdown', close, true); } };
     setTimeout(function () { document.addEventListener('pointerdown', close, true); }, 0);

@@ -14,6 +14,7 @@
     fps: false,
     fastBoot: false,
     firstRun: true,
+    uiScale: 1.0,
     lastUser: 'User'
   };
 

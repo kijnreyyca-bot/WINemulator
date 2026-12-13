@@ -8,6 +8,7 @@
     { id: 'background', label: 'Background', icon: 'image' },
     { id: 'sounds', label: 'Sounds', icon: 'sound' },
     { id: 'performance', label: 'Performance', icon: 'taskmgr' },
+    { id: 'display', label: 'Display', icon: 'display' },
     { id: 'system', label: 'System', icon: 'computer' },
     { id: 'about', label: 'About', icon: 'flag' }
   ];
@@ -381,6 +382,47 @@
         });
       }
 
+      /* ------------------------------------------------------------- display */
+      function displayPane() {
+        const st = s();
+        const scale = st.uiScale != null ? st.uiScale : 1.0;
+        return '<h1 class="set-h1">Display</h1><p class="set-sub">Change the size of text and other items. Auto-adjust based on your monitor.</p>' +
+          '<div class="set-group"><h3>' + Win.icon('display', 16) + ' Scale</h3>' +
+          '<div class="set-row"><div class="set-label"><span>Display scale</span><small>100% – 250%</small></div>' +
+          '<div class="set-inline"><input type="range" min="0.25" max="2.5" step="0.05" class="set-range set-ui-scale" value="' + Math.round(scale * 100) / 100 + '"></div>' +
+          '<span class="set-num set-scalenum" style="width: 4em;">' + Math.round(scale * 100) + '%</span>' +
+          '</div></div>' +
+          '<div class="set-row" style="margin-top:12px"><div class="set-label"><span>Auto-adjust</span><small>Set automatically based on monitor DPI.</small></div>' +
+          '<div class="set-inline"><label class="set-check"><input type="checkbox" class="set-check set-uiscale-auto" ' + (st.uiscaleAuto !== false ? ' checked' : '') + '></label></div></div>' +
+          '<p style="margin-top:8px; font-size:10px">Changes apply immediately. <b>Note:</b> Some window types may need restart to scale correctly.</p>';
+      }
+      function bindDisplay() {
+        const scaleInput = paneEl.querySelector('.set-range.set-ui-scale');
+        const scaleNum = paneEl.querySelector('.set-scalenum');
+        const autoBox = paneEl.querySelector('.set-uiscale-auto');
+        if (!scaleInput || !scaleNum) return;
+        function updateDisplay(val) {
+          set({ uiScale: val });
+          document.documentElement.style.setProperty('--ui-scale', val);
+          document.documentElement.style.setProperty('--taskbar-h', 'calc(32px * ' + val + ')');
+          if (scaleNum) scaleNum.textContent = Math.round(val * 100) + '%';
+          if (Win.desktop) Win.desktop.applySettings();
+        }
+        scaleInput.addEventListener('input', function () {
+          const v = Number(scaleInput.value);
+          updateDisplay(v);
+          if (scaleNum) scaleNum.textContent = Math.round(v * 100) + '%';
+        });
+        scaleInput.addEventListener('change', function () { Win.sound.play('click'); });
+        if (autoBox) {
+          autoBox.addEventListener('change', function () {
+            set({ uiscaleAuto: autoBox.checked });
+            Win.ui.toast(autoBox.checked ? 'Auto-DPI enabled' : 'Auto-DPI disabled', 'check', 2200);
+          });
+        }
+        // Apply scale on mount
+        updateDisplay(scale);
+      }
       /* ------------------------------------------------------------- system */
       function systemPane() {
         const st = s();
@@ -515,6 +557,7 @@
         else if (current === 'background') { paneEl.innerHTML = backgroundPane(); bindBackground(); }
         else if (current === 'sounds') { paneEl.innerHTML = soundsPane(); bindSounds(); }
         else if (current === 'performance') { paneEl.innerHTML = performancePane(); bindPerformance(); }
+        else if (current === 'display') { paneEl.innerHTML = displayPane(); bindDisplay(); }
         else if (current === 'system') { paneEl.innerHTML = systemPane(); bindSystem(); }
         else { paneEl.innerHTML = aboutPane(); bindAbout(); }
       }

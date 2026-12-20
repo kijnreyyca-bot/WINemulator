@@ -55,8 +55,10 @@
       return Win.ui.error((Win.isMac ? 'VI OS' : 'Windows') + ' cannot open this file:\n\n' + Win.fs.baseName(path) +
         '\n\nThis file type is not associated with any program in WINemulator.', 'Open With');
     }
+    const openArgs = { path: path };
+    if (app === 'terminal' && path && /powershell/i.test(path)) openArgs.mode = 'ps';
     Win.recent.add(path);
-    return Win.wm.open(app, { path: path });
+    return Win.wm.open(app, openArgs);
   }
 
   function run(cmd) {
@@ -100,6 +102,7 @@
       const map = {
         notepad: 'notepad', mspaint: 'paint', paint: 'paint', calc: 'calc', calculator: 'calc',
         explorer: 'explorer', cmd: 'terminal', command: 'terminal', terminal: 'terminal',
+        powershell: 'terminal', pwsh: 'terminal',
         winmine: 'minesweeper', minesweeper: 'minesweeper', control: 'settings', settings: 'settings',
         taskmgr: 'taskmgr', 'task manager': 'taskmgr', iexplore: 'browser', ie: 'browser', internet: 'browser',
         vpc: 'vpc', 'virtual pc': 'vpc', virtualpc: 'vpc', virtual: 'vpc',
@@ -115,7 +118,9 @@
       if (map[lower]) {
         if (lower === 'recycle') return resolve(Win.wm.open('explorer', { path: '::recycle' }));
         if (lower === 'explorer') return resolve(Win.wm.open('explorer', { path: 'C:\\' }));
-        return resolve(Win.wm.open(map[lower]));
+        const openArgs = {};
+        if (lower === 'powershell' || lower === 'pwsh') openArgs.mode = 'ps';
+        return resolve(Win.wm.open(map[lower], openArgs));
       }
       const parts = raw.split(/\s+/);
       const head = parts[0].toLowerCase();

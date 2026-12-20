@@ -153,6 +153,7 @@
     if (ext === 'exe' || ext === 'com') {
       const base = (baseName(path) || '').toLowerCase();
       if (base === 'cmd.exe' || base === 'command.com' || base === 'cmd.com') return 'terminal';
+      if (base === 'powershell.exe' || base === 'powershell_ise.exe' || base === 'pwsh.exe') return 'terminal';
       if (base === 'notepad.exe') return 'notepad';
       if (base === 'calc.exe' || base === 'calculator.exe') return 'calc';
       if (base === 'mspaint.exe' || base === 'paint.exe') return 'paint';

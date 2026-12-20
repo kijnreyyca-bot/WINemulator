@@ -41,6 +41,20 @@
 
   function now() { return Date.now(); }
 
+  function getOsPath(p) {
+    const normP = norm(p);
+    const parts = split(normP);
+    if (parts.drive !== 'C:') return normP;
+    const firstSeg = parts.segs[0] || '';
+    const osIdx = OS_NAMES.indexOf(firstSeg.toLowerCase());
+    if (osIdx >= 0) {
+      const root = OS_ROOTS[OS_NAMES[osIdx]];
+      const remaining = parts.segs.slice(1).join('\\');
+      return root + (remaining ? '\\' + remaining : '');
+    }
+    return normP;
+  }
+
   function norm(path) {
     if (path === null || path === undefined || path === '') return 'C:\\';
     let p = String(path).replace(/\//g, '\\');
@@ -86,9 +100,15 @@
 
   function findKey(children, name) {
     if (!children) return null;
-    const lower = name.toLowerCase();
-    const keys = Object.keys(children);
-    for (let i = 0; i < keys.length; i++) if (keys[i].toLowerCase() === lower) return keys[i];
+    var lower = name.toLowerCase();
+    var keys = Object.keys(children);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase() === lower) return keys[i];
+    }
+    // Case-insensitive fallback: try every key against the query
+    for (var i = 0; i < keys.length; i++) {
+      if (name.toLowerCase() === keys[i].toLowerCase()) return keys[i];
+    }
     return null;
   }
 

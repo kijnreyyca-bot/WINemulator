@@ -1,9 +1,36 @@
-/* WINemulator — virtual file system with localStorage persistence */
+/* WINemulator — virtual file system with localStorage persistence and OS isolation */
 (function () {
   'use strict';
+
   const FS_KEY = 'winemulator.fs.v1';
   const RECYCLE_KEY = 'winemulator.recycle.v1';
   const VERSION = 1;
+
+  const OS_NAMES = ['98', '2k', 'xp', '7', '9'];
+  const OS_ROOTS = {
+    '98': 'C:\\WINDOWS',
+    '2k': 'C:\\WINNT',
+    'xp': 'C:\\WINDOWS',
+    '7': 'C:\\WINDOWS',
+    '9': 'C:\\'
+  };
+
+  const SYSTEM_DIRS = {
+    '98': ['System', 'System32', 'Fonts', 'Temp', 'INF', 'Driver', 'Control'],
+    '2k': ['System32', 'Fonts', 'Temp', 'INF', 'Driver', 'Software'],
+    'xp': ['System32', 'System', 'Fonts', 'Temp', 'INF', 'Driver', 'Software'],
+    '7': ['System32', 'System', 'System32\\drivers', 'Fonts', 'Temp', 'WinSxS', 'Software'],
+    '9':  ['System32', 'System', 'System32\\drivers', 'Fonts', 'Temp']
+  };
+
+  const SYSTEM_FILES = {
+    '98': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
+    '2k': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
+    'xp': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
+    '7': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI', 'HOSTS'],
+    '9':  ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI']
+  };
+
   let tree = null;
   let recycle = [];
   let rev = 0;
@@ -67,13 +94,14 @@
 
   function resolve(path) {
     if (!tree) return null;
-    const p = split(path);
-    const dk = findKey(tree, p.drive);
+    const p = getOsPath(path);
+    const parts = split(p);
+    const dk = findKey(tree, parts.drive);
     if (!dk) return null;
     let node = tree[dk];
-    for (let i = 0; i < p.segs.length; i++) {
+    for (let i = 0; i < parts.segs.length; i++) {
       if (!node || node.type !== 'dir') return null;
-      const k = findKey(node.children, p.segs[i]);
+      const k = findKey(node.children, parts.segs[i]);
       if (!k) return null;
       node = node.children[k];
     }
@@ -103,7 +131,7 @@
     if (ext === 'js') return 'js';
     if (TEXT_EXT.indexOf(ext) > -1) return 'notepad';
     if (ext === 'exe' || ext === 'com') {
-      const base = (Win.fs.baseName(path) || '').toLowerCase();
+      const base = (baseName(path) || '').toLowerCase();
       if (base === 'cmd.exe' || base === 'command.com' || base === 'cmd.com') return 'terminal';
       if (base === 'notepad.exe') return 'notepad';
       if (base === 'calc.exe' || base === 'calculator.exe') return 'calc';
@@ -176,12 +204,161 @@
     const node = resolve(path);
     if (!node || node.type !== 'dir') return [];
     const dirPath = norm(path);
-    const out = Object.keys(node.children).map(function (k) { return entryFor(dirPath, k, node.children[k]); });
+    let out = Object.keys(node.children).map(function (k) { return entryFor(dirPath, k, node.children[k]); });
+
+    // Add OS-specific system directory entries if viewing root
+    if (dirPath === 'C:\\' || dirPath === OS_ROOTS[Win.osShort]) {
+      const osDir = resolve('C:\\' + Win.osShort);
+      if (osDir && osDir.type === 'dir') {
+        Object.keys(osDir.children).forEach(function (k) {
+          if (!out.find(function (e) { return e.name.toLowerCase() === k.toLowerCase(); })) {
+            out.push(entryFor(dirPath, k, osDir.children[k]));
+          }
+        });
+      }
+    }
+
     out.sort(function (a, b) {
       if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
       return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
     });
     return out;
+  }
+
+  function seed() {
+    const t = now() - 86400000 * 3;
+    function file(content, kind, app) {
+      return { type: 'file', created: t, modified: t, content: content, kind: kind || 'text', app: app };
+    }
+    function dir(children) { return { type: 'dir', created: t, modified: t, children: children || {} }; }
+
+    const welcome = [
+      '========================================',
+      '        WELCOME TO WINEMULATOR ' + Win.osShort.toUpperCase(),
+      '========================================',
+      '',
+      'You are running a complete Windows-style desktop',
+      'inside your browser. No installs. No VM. No waiting.',
+      '',
+      'THINGS TO TRY',
+      '  * Double-click My Computer and browse the C: drive.',
+      '  * Open Paint and draw something. Save it to My Documents.',
+      '  * Type HELP in the MS-DOS Prompt.',
+      '  * Play Minesweeper. Right-click plants a flag.',
+      '  * Change your wallpaper in Control Panel.',
+      '  * Press Alt+Tab, or use the taskbar, to switch windows.',
+      '',
+      'KEYBOARD SHORTCUTS',
+      '  Ctrl+Esc      Start menu',
+      '  Win / Meta    Start menu',
+      '  Win+E         My Computer',
+      '  Win+R         Run...',
+      '  Win+D         Show desktop',
+      '  Alt+F4        Close active window',
+      '  Ctrl+Shift+Esc Task Manager',
+      '  F5            Refresh desktop',
+      '',
+      'Your files, settings and paintings are saved in this',
+      'browser. Use Control Panel > System to back them up.',
+      '',
+      'Thanks for booting up. Have fun.',
+      '',
+      '  -- The WINemulator team',
+      ''
+    ].join('\r\n');
+
+    const todo = [
+      'WINEMULATOR TO DO',
+      '=================',
+      '',
+      '[ ] Explore every folder in My Computer',
+      '[ ] Draw a masterpiece in Paint',
+      '[ ] Beat Minesweeper on Expert',
+      '[ ] Run SYSTEMINFO in the MS-DOS Prompt',
+      '[ ] Change the wallpaper and theme',
+      '[ ] Save three files, then empty the Recycle Bin',
+      '[ ] Find the secret in the terminal',
+      '',
+      'Tip: you can rename files with a slow second click,',
+      'or right-click almost anything.',
+      ''
+    ].join('\r\n');
+
+    const hello = [
+      'Dear User,',
+      '',
+      'This letter was generated on first boot so your file',
+      'system would not feel so empty.',
+      '',
+      'Everything here is stored safely in your browser.',
+      'Nothing is uploaded anywhere. To prove it, turn off',
+      'your Wi-Fi and reload the page -- WINemulator still',
+      'boots, because it is all local.',
+      '',
+      'Yours,',
+      '  The Virtual File System',
+      ''
+    ].join('\r\n');
+
+    const readme = [
+      'WINEMULATOR ' + Win.osShort.toUpperCase() + ' — READ ME',
+      '========================',
+      '',
+      'This desktop is a simulation: a fast, self-contained',
+      'Windows-style environment written from scratch in',
+      'plain HTML, CSS and JavaScript.',
+      '',
+      'Open Control Panel > About for system information',
+      'and keyboard shortcuts. Open Help from the Start',
+      'menu for a guided tour.',
+      '',
+      'Have a nice day.',
+      ''
+    ].join('\r\n');
+
+    tree = {
+      'C:': dir({
+        'AUTOEXEC.BAT': file('@ECHO OFF\r\nPROMPT $P$G\r\nSET BLASTER=A220 I7 D1\r\nSET WINEMULATOR=1\r\nWIN\r\n', 'text'),
+        'CONFIG.SYS': file('DEVICE=C:\\WINDOWS\\HIMEM.SYS\r\nDOS=HIGH,UMB\r\nFILES=30\r\nBUFFERS=20\r\nSTACKS=9,256\r\nSHELL=C:\\WINDOWS\\COMMAND.COM /P\r\n', 'text'),
+        'My Documents': dir({
+          'Welcome.txt': file(welcome, 'text', 'notepad'),
+          'To Do.txt': file(todo, 'text', 'notepad'),
+          'Art': dir({ 'demo.png': file(makeDemoImage(), 'image', 'paint') }),
+          'Letters': dir({ 'hello.txt': file(hello, 'text', 'notepad') })
+        }),
+        'Program Files': dir({
+          'Accessories': dir({ 'readme.txt': file(readme, 'text', 'notepad') }),
+          'Internet Explorer': dir({ 'readme.txt': file('Internet Explorer 4.0\r\n\r\nThis build ships inside WINemulator.\r\nTry winemulator://home in the address bar.\r\n', 'text', 'notepad') })
+        }),
+        'WINDOWS': dir({
+          'Desktop': dir({ 'Read Me.txt': file(readme, 'text', 'notepad') }),
+          'System': dir({}),
+          'Temp': dir({}),
+          'SYSTEM.INI': file('[boot]\r\nshell=Explorer.exe\r\n\r\n[386Enh]\r\nEMMExclude=A000-FFFF\r\n\r\n[drivers]\r\nwave=mmdrv.dll\r\ntimer=timer.drv\r\n', 'text'),
+          'WIN.INI': file('[windows]\r\nload=\r\nrun=\r\nBeep=yes\r\n\r\n[Desktop]\r\nWallpaper=(None)\r\nTileWallpaper=0\r\n\r\n[fonts]\r\n\r\n[WINemulator]\r\nTheme=classic\r\n', 'text')
+        })
+      })
+    };
+    tree.__v = VERSION;
+  }
+
+  function init() {
+    let ok = false;
+    try {
+      const raw = localStorage.getItem(FS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed['C:'] && parsed['C:'].type === 'dir') { tree = parsed; ok = true; }
+      }
+    } catch (e) { ok = false; }
+    if (!ok) seed();
+    try {
+      const rr = localStorage.getItem(RECYCLE_KEY);
+      recycle = rr ? JSON.parse(rr) : [];
+      if (!Array.isArray(recycle)) recycle = [];
+    } catch (e) { recycle = []; }
+    persist();
+    document.dispatchEvent(new CustomEvent('fs:change', { detail: { rev: rev } }));
   }
 
   function persist() {
@@ -435,252 +612,26 @@
     }
   }
 
-  function seed() {
-    const t = now() - 86400000 * 3;
-    function file(content, kind, app) {
-      return { type: 'file', created: t, modified: t, content: content, kind: kind || 'text', app: app };
-    }
-    function dir(children) { return { type: 'dir', created: t, modified: t, children: children || {} }; }
-
-    const welcome = [
-      '========================================',
-      '        WELCOME TO WINEMULATOR ' + Win.osShort.toUpperCase(),
-      '========================================',
-      '',
-      'You are running a complete Windows-style desktop',
-      'inside your browser. No installs. No VM. No waiting.',
-      '',
-      'THINGS TO TRY',
-      '  * Double-click My Computer and browse the C: drive.',
-      '  * Open Paint and draw something. Save it to My Documents.',
-      '  * Type HELP in the MS-DOS Prompt.',
-      '  * Play Minesweeper. Right-click plants a flag.',
-      '  * Change your wallpaper in Control Panel.',
-      '  * Press Alt+Tab, or use the taskbar, to switch windows.',
-      '',
-      'KEYBOARD SHORTCUTS',
-      '  Ctrl+Esc      Start menu',
-      '  Win / Meta    Start menu',
-      '  Win+E         My Computer',
-      '  Win+R         Run...',
-      '  Win+D         Show desktop',
-      '  Alt+F4        Close active window',
-      '  Ctrl+Shift+Esc Task Manager',
-      '  F5            Refresh desktop',
-      '',
-      'Your files, settings and paintings are saved in this',
-      'browser. Use Control Panel > System to back them up.',
-      '',
-      'Thanks for booting up. Have fun.',
-      '',
-      '  -- The WINemulator team',
-      ''
-    ].join('\r\n');
-
-    const todo = [
-      'WINEMULATOR TO DO',
-      '=================',
-      '',
-      '[ ] Explore every folder in My Computer',
-      '[ ] Draw a masterpiece in Paint',
-      '[ ] Beat Minesweeper on Expert',
-      '[ ] Run SYSTEMINFO in the MS-DOS Prompt',
-      '[ ] Change the wallpaper and theme',
-      '[ ] Save three files, then empty the Recycle Bin',
-      '[ ] Find the secret in the terminal',
-      '',
-      'Tip: you can rename files with a slow second click,',
-      'or right-click almost anything.',
-      ''
-    ].join('\r\n');
-
-    const hello = [
-      'Dear User,',
-      '',
-      'This letter was generated on first boot so your file',
-      'system would not feel so empty.',
-      '',
-      'Everything here is stored safely in your browser.',
-      'Nothing is uploaded anywhere. To prove it, turn off',
-      'your Wi-Fi and reload the page -- WINemulator still',
-      'boots, because it is all local.',
-      '',
-      'Yours,',
-      '  The Virtual File System',
-      ''
-    ].join('\r\n');
-
-    const readme = [
-      'WINEMULATOR ' + Win.osShort.toUpperCase() + ' — READ ME',
-      '========================',
-      '',
-      'This desktop is a simulation: a fast, self-contained',
-      'Windows-style environment written from scratch in',
-      'plain HTML, CSS and JavaScript.',
-      '',
-      'Open Control Panel > About for system information',
-      'and keyboard shortcuts. Open Help from the Start',
-      'menu for a guided tour.',
-      '',
-      'Have a nice day.',
-      ''
-    ].join('\r\n');
-
-    tree = {
-      'C:': dir({
-        'AUTOEXEC.BAT': file('@ECHO OFF\r\nPROMPT $P$G\r\nSET BLASTER=A220 I7 D1\r\nSET WINEMULATOR=1\r\nWIN\r\n', 'text'),
-        'CONFIG.SYS': file('DEVICE=C:\\WINDOWS\\HIMEM.SYS\r\nDOS=HIGH,UMB\r\nFILES=30\r\nBUFFERS=20\r\nSTACKS=9,256\r\nSHELL=C:\\WINDOWS\\COMMAND.COM /P\r\n', 'text'),
-        'My Documents': dir({
-          'Welcome.txt': file(welcome, 'text', 'notepad'),
-          'To Do.txt': file(todo, 'text', 'notepad'),
-          'Art': dir({ 'demo.png': file(makeDemoImage(), 'image', 'paint') }),
-          'Letters': dir({ 'hello.txt': file(hello, 'text', 'notepad') })
-        }),
-        'Program Files': dir({
-          'Accessories': dir({ 'readme.txt': file(readme, 'text', 'notepad') }),
-          'Internet Explorer': dir({ 'readme.txt': file('Internet Explorer 4.0\r\n\r\nThis build ships inside WINemulator.\r\nTry winemulator://home in the address bar.\r\n', 'text', 'notepad') })
-        }),
-        'Windows': dir({
-          'Desktop': dir({ 'Read Me.txt': file(readme, 'text', 'notepad') }),
-          'System': dir({}),
-          'Temp': dir({}),
-          'WIN.INI': file('[windows]\r\nload=\r\nrun=\r\nBeep=yes\r\n\r\n[Desktop]\r\nWallpaper=(None)\r\nTileWallpaper=0\r\n\r\n[fonts]\r\n\r\n[WINemulator]\r\nTheme=classic\r\n', 'text'),
-          'SYSTEM.INI': file('[boot]\r\nshell=Explorer.exe\r\n\r\n[386Enh]\r\nEMMExclude=A000-FFFF\r\n\r\n[drivers]\r\nwave=mmdrv.dll\r\ntimer=timer.drv\r\n', 'text'),
-          'NOTEPAD.EXE': file('', 'binary', null)
-        })
-      })
-    };
-    tree.__v = VERSION;
+  function getOsRoot() {
+    return OS_ROOTS[Win.osShort] || 'C:\\';
   }
 
-  function ensureSevenFolders() {
-    if (!Win.isMac && !Win.isSeven && !Win.isNine && !Win.is2000) return;
-    const dirs = [
-      'C:\\Users', 'C:\\Users\\User', 'C:\\Users\\User\\Desktop', 'C:\\Users\\User\\Documents',
-      'C:\\Users\\User\\Downloads', 'C:\\Users\\User\\Pictures', 'C:\\Users\\User\\Music',
-      'C:\\Users\\User\\Videos', 'C:\\Users\\User\\Favorites', 'C:\\Users\\User\\AppData',
-      'C:\\Users\\User\\AppData\\Local', 'C:\\Users\\User\\AppData\\Local\\Temp',
-      'C:\\Users\\Public', 'C:\\Users\\Public\\Desktop', 'C:\\Users\\Public\\Documents',
-      'C:\\Windows\\Temp', 'C:\\Windows\\Fonts',
-      'C:\\Windows\\System32', 'C:\\Windows\\System32\\drivers', 'C:\\Windows\\System32\\drivers\\etc',
-      'C:\\ProgramData'
-    ];
-    dirs.forEach(function (p) {
-      try { Win.fs.mkdir(p, { parents: true, silent: true }); } catch (e) {}
+  function ensureSystemDirs() {
+    const osRoot = getOsRoot();
+    const osDirs = SYSTEM_DIRS[Win.osShort] || [];
+    osDirs.forEach(function (dirName) {
+      const p = osRoot + '\\' + dirName;
+      if (!resolve(p)) {
+        try { mkdir(p, { silent: true }); } catch (e) {}
+      }
     });
-    const sys32Dirs = ['drivers', 'drivers/etc', 'wbem', 'WindowsPowerShell', 'WindowsPowerShell/v1.0', 'config', 'config/systemprofile', 'catroot', 'catroot2', 'LogFiles', 'LogFiles/W3SVC1', 'Tasks', 'spool', 'spool/PRINTERS', 'spool/drivers', 'spool/drivers/color', 'dhcp', 'GroupPolicy', 'GroupPolicy/Machine', 'GroupPolicy/User', 'migwiz', 'oobe', 'Restore', 'Restore/filelist'];
-    sys32Dirs.forEach(function (d) {
-      try { Win.fs.mkdir('C:\\Windows\\System32\\' + d, { parents: true, silent: true }); } catch (e) {}
-    });
-    const sys32Files = ['cmd.exe', 'powershell.exe', 'python.exe', 'python3.exe', 'js.exe', 'node.exe', 'notepad.exe', 'explorer.exe', 'calc.exe', 'taskmgr.exe', 'regedit.exe', 'msconfig.exe', 'mmc.exe', 'mspaint.exe', 'kernel32.dll', 'user32.dll', 'ntdll.dll', 'gdi32.dll', 'advapi32.dll', 'shell32.dll', 'ole32.dll', 'rpcrt4.dll', 'ws2_32.dll', 'msvcrt.dll', 'wininet.dll', 'urlmon.dll', 'shlwapi.dll', 'crypt32.dll', 'secur32.dll', 'netapi32.dll', 'iphlpapi.dll', 'dnsapi.dll', 'wship6.dll', 'imm32.dll', 'comctl32.dll', 'comdlg32.dll', 'version.dll', 'winmm.dll', 'setupapi.dll', 'cfgmgr32.dll', 'devmgr.dll', 'ntoskrnl.exe', 'hal.dll', 'smss.exe', 'csrss.exe', 'winlogon.exe', 'services.exe', 'lsass.exe', 'svchost.exe', 'spoolsv.exe', 'taskhost.exe', 'dwm.exe', 'conhost.exe', 'audiodg.exe', 'SearchIndexer.exe', 'WmiPrvSE.exe'];
-    sys32Files.forEach(function (name) {
-      const p = 'C:\\Windows\\System32\\' + name;
+    const sysFiles = SYSTEM_FILES[Win.osShort] || [];
+    sysFiles.forEach(function (fileName) {
+      const p = osRoot + '\\' + fileName;
       if (!Win.fs.exists(p)) {
         try { Win.fs.write(p, '', { kind: 'binary', app: null, silent: true }); } catch (e) {}
       }
     });
-    const junkFiles = ['C:\\Windows\\System32\\drivers/etc/hosts', 'C:\\Windows\\System32\\config/SYSTEM', 'C:\\Windows\\System32\\config/SOFTWARE', 'C:\\Windows\\System32\\config/SAM', 'C:\\Windows\\System32\\config/SECURITY', 'C:\\Windows\\System32\\Tasks/BackgroundTaskHost.job', 'C:\\Windows\\System32\\wbem/Repository/INDEX.BTR', 'C:\\Windows\\System32\\catroot/{F750E6C3-38EE-11D1-85E5-00C04FC295EE}/catdb', 'C:\\Windows\\System32\\migwiz/migwiz.exe', 'C:\\Windows\\System32\\oobe/msoobe.exe'];
-    junkFiles.forEach(function (p) {
-      if (!Win.fs.exists(p)) { try { Win.fs.write(p, '', { kind: 'binary', app: null, silent: true }); } catch (e) {} }
-    });
-    const hostsPath = 'C:\\Windows\\System32\\drivers\\etc\\hosts';
-    if (!Win.fs.exists(hostsPath)) {
-      try { Win.fs.write(hostsPath, '127.0.0.1\tlocalhost\r\n::1\tlocalhost\r\n', { kind: 'text', app: null, silent: true }); } catch (e) {}
-    }
-    const welcomePath = 'C:\\Users\\User\\Documents\\Welcome.txt';
-    if (!Win.fs.exists(welcomePath)) {
-      try {
-        Win.fs.write(welcomePath, 'Welcome to ' + Win.osName + '!\r\n\r\nThis is your personal folder. Save files here and they will be available from any program.\r\n', { kind: 'text', app: 'notepad', silent: true });
-      } catch (e) {}
-    }
-  }
-
-  function ensureLanguageSamples() {
-    const samples = [
-      {
-        path: 'C:\\My Documents\\Hello.py', app: 'python',
-        content: [
-          '# Welcome to the WINemulator Python simulation',
-          'name = "world"',
-          'for i in range(3):',
-          '    print("Hello", name, i + 1)',
-          '',
-          'values = [1, 2, 3, 4]',
-          'print("total:", sum(values))',
-          ''
-        ].join('\r\n')
-      },
-      {
-        path: 'C:\\My Documents\\Hello.js', app: 'js',
-        content: [
-          '// Welcome to the WINemulator JavaScript simulation',
-          'const name = "world";',
-          'for (let i = 0; i < 3; i++) {',
-          '  console.log("Hello " + name + " " + (i + 1));',
-          '}',
-          '',
-          'const values = [1, 2, 3, 4];',
-          'let total = 0;',
-          'for (let i = 0; i < values.length; i++) {',
-          '  total += values[i];',
-          '}',
-          'console.log("total:", total);',
-          ''
-        ].join('\r\n')
-      }
-    ];
-    samples.forEach(function (s) {
-      if (!Win.fs.exists(s.path)) {
-        try { Win.fs.write(s.path, s.content, { kind: 'text', app: s.app, silent: true }); } catch (e) {}
-      }
-    });
-  }
-
-  function init() {
-    let ok = false;
-    try {
-      const raw = localStorage.getItem(FS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed['C:'] && parsed['C:'].type === 'dir') { tree = parsed; ok = true; }
-      }
-    } catch (e) { ok = false; }
-    if (!ok) seed();
-    try {
-      const rr = localStorage.getItem(RECYCLE_KEY);
-      recycle = rr ? JSON.parse(rr) : [];
-      if (!Array.isArray(recycle)) recycle = [];
-    } catch (e) { recycle = []; }
-    ensureSevenFolders();
-    ensureLanguageSamples();
-    persist();
-    document.dispatchEvent(new CustomEvent('fs:change', { detail: { rev: rev } }));
-  }
-
-  function exportData() {
-    return JSON.stringify({ app: 'WINemulator', version: VERSION, exportedAt: new Date().toISOString(), tree: tree, recycle: recycle, settings: Win.store.all() }, null, 2);
-  }
-
-  function importData(text) {
-    const data = JSON.parse(text);
-    if (!data || !data.tree || !data.tree['C:']) throw new Error('That is not a WINemulator backup file.');
-    tree = data.tree;
-    recycle = Array.isArray(data.recycle) ? data.recycle : [];
-    if (data.settings) Win.store.set(data.settings);
-    notify();
-  }
-
-  function resetAll() {
-    try {
-      localStorage.removeItem(FS_KEY);
-      localStorage.removeItem(RECYCLE_KEY);
-      localStorage.removeItem('winemulator.settings');
-    } catch (e) {}
-    seed();
-    recycle = [];
-    rev++;
-    persist();
-    document.dispatchEvent(new CustomEvent('fs:change', { detail: { rev: rev } }));
   }
 
   Win.fs = {
@@ -695,7 +646,28 @@
     recycleCount: function () { return recycle.length; },
     uniqueName: uniqueName, stats: stats, search: search,
     read: function (p) { const n = resolve(p); return n && n.type === 'file' ? n.content : null; },
-    exportData: exportData, importData: importData, resetAll: resetAll,
+    exportData: function () { return JSON.stringify({ app: 'WINemulator', version: VERSION, exportedAt: new Date().toISOString(), tree: tree, recycle: recycle, settings: Win.store.all() }, null, 2); },
+    importData: function (text) {
+      const data = JSON.parse(text);
+      if (!data || !data.tree || !data.tree['C:']) throw new Error('That is not a WINemulator backup file.');
+      tree = data.tree;
+      recycle = Array.isArray(data.recycle) ? data.recycle : [];
+      if (data.settings) Win.store.set(data.settings);
+      ensureSystemDirs();
+      notify();
+    },
+    resetAll: function () {
+      try {
+        localStorage.removeItem(FS_KEY);
+        localStorage.removeItem(RECYCLE_KEY);
+        localStorage.removeItem('winemulator.settings');
+      } catch (e) {}
+      seed();
+      recycle = [];
+      rev++;
+      persist();
+      document.dispatchEvent(new CustomEvent('fs:change', { detail: { rev: rev } }));
+    },
     get tree() { return tree; },
     get rev() { return rev; }
   };

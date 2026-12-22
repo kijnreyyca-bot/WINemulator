@@ -14,10 +14,12 @@
 :root { color-scheme: light; --ui-scale: 1.0; --ui-scale-auto: 1.0; }
 *, *::before, *::after { box-sizing: border-box; }
 
-/* --- Display scale --- */
-body { transform: scale(var(--ui-scale)); transform-origin: 0 0; }
-:root { --taskbar-h: calc(32px * var(--ui-scale)); }
-html, body { height: 100%; margin: 0; }
+/* --- Display scale ---
+   Scale the page root, then let percentage-based sizing and
+   variable-driven heights reflow the UI naturally.          */
+:root { --ui-scale: 1.0; }
+
+/* Page scaling base — keeps text/controls crisp */
 body {
   --font: "MS Sans Serif Web", "MS Sans Serif", Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;
   --mono: Consolas, "Lucida Console", "Courier New", monospace;
@@ -45,9 +47,24 @@ body {
   --link: #0000ee;
   --check: #000000;
   --taskbar-h: 32px;
-  font-family: var(--font);
-  font-size: 11px;
+  font-size: 11px * var(--ui-scale);
   color: var(--text);
+}
+
+/* Taskbar height scales with UI scale */
+:root { --taskbar-h: calc(32px * var(--ui-scale)); }
+
+/* Scale icons and window chrome proportionally */
+.desktop-icon .di-icon { width: 34px * var(--ui-scale); height: 34px * var(--ui-scale); }
+.win-file .win-icon { width: 16px * var(--ui-scale); height: 16px * var(--ui-scale); }
+.win-file .win-name { font-size: 10px * var(--ui-scale); }
+.win-file .win-size { font-size: 9px * var(--ui-scale); }
+.win-file .win-date { font-size: 9px * var(--ui-scale); }
+
+/* Scale taskbar and start button */
+#taskbar { height: var(--taskbar-h); }
+.start-button { height: var(--taskbar-h); line-height: var(--taskbar-h); font-size: 10px * var(--ui-scale); }
+.quicklaunch .quick-item { height: calc(24px * var(--ui-scale)); line-height: calc(24px * var(--ui-scale)); }
   background: #000;
   overflow: hidden;
   user-select: none;

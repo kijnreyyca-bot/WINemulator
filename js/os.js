@@ -51,7 +51,13 @@
     const target = (l === 'mac' || l === 'vi' || l === 'osx' || l === 'mvi' || l === 'macos') ? 'mac'
       : next === '7' ? '7' : next === '9' ? '9' : next === 'xp' ? 'xp' : next === '2k' || next === '2000' ? '2k' : next === 'dos' ? 'dos' : '98';
     try { localStorage.setItem('winemulator.os', target); } catch (e) {}
-    const s = Win.store ? Win.store.all() : {};
+    // Play OS-specific startup sound
+    const osMap = {
+      mac: 'vi_startup', '98': 'win98_startup', '9': 'win9_startup',
+      '2k': 'win2k_startup', 'xp': 'winxp_startup', '7': 'win7_startup'
+    };
+    const key = osMap[Win.os] || 'ding';
+    Win.sound.play(key);
     const desktopTheme = ['classic', 'platinum', 'midnight'];
     const glossyTheme = ['xp', 'olive', 'silver'];
     const glassTheme = ['aero', 'frost', 'dusk'];

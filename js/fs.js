@@ -6,29 +6,33 @@
   const RECYCLE_KEY = 'winemulator.recycle.v1';
   const VERSION = 1;
 
-  const OS_NAMES = ['98', '2k', 'xp', '7', '9'];
+  const OS_NAMES = ['98', '2k', 'xp', '7', '9', '95'];
   const OS_ROOTS = {
     '98': 'C:\\WINDOWS',
     '2k': 'C:\\WINNT',
     'xp': 'C:\\WINDOWS',
     '7': 'C:\\WINDOWS',
-    '9': 'C:\\'
+    '9': 'C:\\',
+    '95': 'C:\\WINNT'
   };
 
   const SYSTEM_DIRS = {
     '98': ['System', 'System32', 'Fonts', 'Temp', 'INF', 'Driver', 'Control'],
     '2k': ['System32', 'Fonts', 'Temp', 'INF', 'Driver', 'Software'],
+    '95': ['System', 'Fonts', 'Temp'],
     'xp': ['System32', 'System', 'Fonts', 'Temp', 'INF', 'Driver', 'Software'],
     '7': ['System32', 'System', 'System32\\drivers', 'Fonts', 'Temp', 'WinSxS', 'Software'],
-    '9':  ['System32', 'System', 'System32\\drivers', 'Fonts', 'Temp']
+    '9':  ['System32', 'System', 'System32\\drivers', 'Fonts', 'Temp'],
+    '95': ['System', 'Fonts', 'Temp']
   };
 
   const SYSTEM_FILES = {
     '98': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
     '2k': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
-    'xp': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
-    '7': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI', 'HOSTS'],
-    '9':  ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI']
+    '95': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'SYSTEM.INI', 'USER.INI'],
+    'xp': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI', 'HOSTS'],
+    '9':  ['AUTOEXEC.BAT', 'CONFIG.SYS', 'WIN.INI', 'SYSTEM.INI'],
+    '95': ['AUTOEXEC.BAT', 'CONFIG.SYS', 'SYSTEM.INI', 'USER.INI']
   };
 
   let tree = null;

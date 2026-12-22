@@ -279,16 +279,25 @@
       function bindBackground() { bindWalls(); }
 
       /* ------------------------------------------------------------- sounds */
+      function schemeLabel() {
+        if (Win.isMac) return 'VI OS 26 · macOS Tahoe sounds';
+        if (Win.is2000) return 'Windows 2000';
+        if (Win.isXP) return 'Windows XP';
+        if (Win.isSeven) return 'Windows 7';
+        if (Win.isNine) return 'Windows 9 · Windows 10 scheme';
+        if (Win.isDOS) return 'Windows 98 (MS-DOS mode)';
+        return 'Windows 98';
+      }
       function soundsPane() {
         const st = s();
-        return '<h1 class="set-h1">Sounds</h1><p class="set-sub">WINemulator synthesises its sounds with the Web Audio API. No audio files are downloaded.</p>' +
+        return '<h1 class="set-h1">Sounds</h1><p class="set-sub">Plays the official system sound scheme for the current desktop. Clips are bundled in <code>assets/sounds</code> and work offline; a lightweight Web Audio fallback covers any sound that cannot load.</p>' +
           '<div class="set-group"><h3>' + Win.icon('sound', 16) + ' Sound scheme</h3>' +
           checkRow('set-enable', 'Enable sounds', 'Play clicks, startup and notification sounds.', st.sound !== false) +
           '<div class="set-row"><div class="set-label"><span>Volume</span><small>Master volume for all system sounds.</small></div>' +
           '<div class="set-inline"><input type="range" min="0" max="100" class="set-range set-volume" value="' + Math.round((st.volume == null ? 0.55 : st.volume) * 100) + '">' +
           '<span class="set-num set-volnum">' + Math.round((st.volume == null ? 0.55 : st.volume) * 100) + '%</span></div></div>' +
-          '<div class="set-row"><div class="set-label"><span>Scheme</span><small>WINemulator Default</small></div>' +
-          '<select class="field" disabled><option>WINemulator Default</option></select></div>' +
+          '<div class="set-row"><div class="set-label"><span>Scheme</span><small>' + schemeLabel() + '</small></div>' +
+          '<select class="field" disabled><option>' + schemeLabel() + '</option></select></div>' +
           '</div>' +
           '<div class="set-group"><h3>' + Win.icon('volume', 16) + ' Test sounds</h3>' +
           '<div class="set-sounds">' + SOUND_TESTS.map(function (n) {
@@ -371,6 +380,7 @@
           Win.ui.confirm('Permanently delete all ' + n + ' item(s) in the Recycle Bin?', 'Confirm Delete', 'warning').then(function (yes) {
             if (!yes) return;
             Win.fs.emptyRecycle();
+            Win.sound.play('recycle');
             Win.ui.toast('Recycle Bin emptied.', 'recycle', 1600);
             openTab('performance');
           });

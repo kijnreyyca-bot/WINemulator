@@ -200,7 +200,7 @@
           items.push({ separator: true });
           items.push({ label: 'Move to Trash', icon: 'trash', action: function () {
             Win.ui.confirm('Move "' + e.name + '" to the Trash?', 'Files', 'warning').then(function (yes) {
-              if (yes) { try { Win.fs.remove(e.path); render(); } catch (err) { Win.ui.error(err.message, 'Move to Trash'); } }
+              if (yes) { try { Win.fs.remove(e.path); render(); Win.sound.play(Win.isMac ? 'trash' : 'click'); } catch (err) { Win.ui.error(err.message, 'Move to Trash'); } }
             });
           } });
         }
@@ -323,7 +323,7 @@
         if (ev.key === 'Delete' && selected) {
           ev.preventDefault();
           if (selected.trashId) { Win.fs.purge(selected.trashId); selected = null; render(); }
-          else Win.ui.confirm('Move "' + selected.name + '" to the Trash?', 'Files', 'warning').then(function (yes) { if (yes) { Win.fs.remove(selected.path); selected = null; render(); } });
+          else Win.ui.confirm('Move "' + selected.name + '" to the Trash?', 'Files', 'warning').then(function (yes) { if (yes) { Win.fs.remove(selected.path); selected = null; render(); Win.sound.play(Win.isMac ? 'trash' : 'click'); } });
         }
       });
 

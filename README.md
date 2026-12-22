@@ -1,6 +1,6 @@
 # WINemulator — VI OS Golden Gate & Windows desktops in your browser
 
-A fast, self-contained **VI OS 26 Golden Gate** desktop plus Windows 98, Windows 2000, Windows XP, Windows 7 and Windows 9 environments that run entirely in your browser. No installation, no build step, no framework and no server required. Every icon and wallpaper is an original inline SVG drawn for this project, every sound is synthesised with the Web Audio API, and your files live in the browser's local storage. VI OS is an original mac-style shell inspired by rounded modern desktops — it uses its own VI monogram, icons and artwork, with no Apple logos, assets or branding.
+A fast, self-contained **VI OS 26 Golden Gate** desktop plus Windows 98, Windows 2000, Windows XP, Windows 7 and Windows 9 environments that run entirely in your browser. No installation, no build step, no framework and no server required. Every icon and wallpaper is an original inline SVG drawn for this project, each desktop plays its official system sound scheme from `assets/sounds` (with a lightweight Web Audio fallback), and your files live in the browser's local storage. VI OS is an original mac-style shell inspired by rounded modern desktops — it uses its own VI monogram, icons and artwork, with no Apple logos or branding; its sound scheme uses the macOS 26 Tahoe system sounds.
 
 **Open `index.html` or visit the GitHub Pages build.** Pick one of the desktops, and it boots in a second or two and keeps working offline.
 
@@ -27,7 +27,8 @@ A fast, self-contained **VI OS 26 Golden Gate** desktop plus Windows 98, Windows
 - **Boot experience** - BIOS memory test, a VI OS Golden Gate splash or a Windows 98, 2000, XP, 7 or 9 splash, logon, logoff, shutdown, restart and an MS-DOS mode. VI OS has its own blurred wallpaper login, Spotlight hint and shutdown wording. Fast boot can be enabled in Control Panel or System Settings. MS-DOS mode accepts the full Command Prompt command set; type `msdos - dos` to switch to the plain MS-DOS shell and `msdos - cmd` to return. Type `msdos - <file>` (also available from the Command Prompt or Run dialog) to run a `.bat`/`.cmd` file or open a file in MS-DOS mode. Type `msdos` (or `dos`) at the Command Prompt to switch straight into MS-DOS mode; type `windows.sys` (or `win.sys`) there to start Windows again.
 - **Apps** — Notepad, Paint, Calculator, Command Prompt (MS-DOS Prompt on 98), Windows Explorer, Internet Explorer, Minesweeper, Python, JavaScript, Control Panel, Task Manager, Help and **Virtual PC**. VI OS renames the classic apps Notes, Canvas, Calculator, Terminal, Files, Surf, Mines, System Settings, Activity Monitor and Help, keeping the same underlying programs (the classic Explorer is still available as `explorer-classic`). Python and JavaScript keep their names on VI OS but use VI-style icons.
 - **Language REPLs** — Python (`python`, `py`, `python3`, `python 3`) and JavaScript (`js`, `javascript`, `node`, `nodejs`) are original, sandboxed simulations with an editor, output pane, examples, file open/save and a broad standard library. The interpreters cover the full documented statement set (functions, classes, inheritance, generators, decorators, comprehensions, destructuring, optional chaining, `try`/`catch`, `with`, imports, modules and modern operators) plus extensive built-ins and modules. They never use `eval`, `new Function`, `fetch` or host APIs; files are read and written only through the emulated `C:` drive via `Win.fs`. `.py` and `.js` files open in their matching REPL, and both interpreters also run from CMD, PowerShell, Run and MS-DOS mode. Developers can call `Win.langs.selfTest()` in the browser console to execute the built-in runtime conformance suite.
-- **Offline ready** — a service worker caches the entire desktop, including the x86 emulator, after the first visit.
+- **Official system sounds** — startup, logon, logoff, shutdown, alerts, notifications, window sounds, Recycle Bin/Trash and other shell events play the authentic sound sets: Microsoft's official Windows 98, Windows 2000, Windows XP, Windows 7 and Windows 10 (for Windows 9) schemes, and macOS 26 Tahoe sounds for VI OS. The assets live in `assets/sounds/<os>/` and are preloaded per desktop; volume and mute controls apply to both clips and the Web Audio fallback. If a clip is missing or blocked, the original synthesised sound plays instead.
+- **Offline ready** — a service worker caches the entire desktop, including the system sounds and the x86 emulator, after the first visit.
 
 ## Virtual PC (real x86 emulation)
 
@@ -105,6 +106,9 @@ assets/
   vi-gate.svg            original Golden Gate-inspired wallpaper for VI OS
   w2k.svg                default Windows 2000 wallpaper
   fonts/ms-sans-serif.ttf  MS Sans Serif used by classic Windows shells
+  sounds/
+    98/ 2k/ xp/ 7/ 9/    official Microsoft Windows system sounds
+    mac/                 macOS 26 Tahoe system sounds for VI OS
 css/
   base.css               shared chrome and controls
   desktop.css            desktop, windows, taskbar and boot screens
@@ -125,7 +129,7 @@ js/
   os.js                  OS mode detection and switching
   selector.js            selector page behaviour
   util.js                helpers and the settings store
-  sound.js               Web Audio sound synthesis
+  sound.js               per-OS sound schemes, preloading and Web Audio fallback
   fs.js                  virtual file system and Recycle Bin
   ui.js                  menus, dialogs, file picker, toasts
   wm.js                  window manager
@@ -144,7 +148,7 @@ App modules register themselves as `Win.apps.<id>` with a `mount(body, ctx)` fun
 
 ## Icons and trademarks
 
-All icons, wallpapers and sounds are original recreations drawn as inline SVG or synthesised in JavaScript. No Microsoft or Apple icon files or operating-system images are included. The Bliss-style, Harmony-style, Windows 9-style and VI OS Golden Gate wallpapers are original SVG illustrations; the VI OS monogram is a custom rounded "VI" tile, not an apple or any other company's mark.
+All icons and wallpapers are original recreations drawn as inline SVG; the synthesised fallback tones are generated in JavaScript. No Microsoft or Apple icon files or operating-system images are included. System sound recordings in `assets/sounds` are the official sounds from Microsoft Windows and Apple macOS, included for authenticity and remain the property of their respective owners. The Windows clips are taken from the original media of Windows 98, Windows 2000, Windows XP, Windows 7 and Windows 10 (used for the Windows 9 shell). The VI OS clips are macOS 26 Tahoe system sounds: the startup chime, the Tahoe lock/unlock/session-close sounds from the macOS 26 recovery image, the current macOS alert set (Boop, Sonar, Mezzo, Breeze, Jump, Heroine) and the Finder Empty Trash / Move to Trash effects. The Bliss-style, Harmony-style, Windows 9-style and VI OS Golden Gate wallpapers are original SVG illustrations; the VI OS monogram is a custom rounded "VI" tile, not an apple or any other company's mark, and the VI OS interface does not use Apple logos or branding.
 
 ## Privacy
 

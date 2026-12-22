@@ -377,7 +377,7 @@ Win.apps.explorer = {
           list.forEach(function (e) { try { Win.fs.remove(e.path); } catch (err) { Win.ui.error(err.message, 'Delete'); } });
           selected.clear();
           render();
-          Win.sound.play('click');
+          Win.sound.play(Win.isMac ? 'trash' : 'click');
         });
       }
 
@@ -431,6 +431,7 @@ Win.apps.explorer = {
         Win.ui.confirm('Are you sure you want to permanently delete all ' + entries.length + ' item(s) in the Recycle Bin?', 'Confirm Delete', 'warning').then(function (yes) {
           if (!yes) return;
           Win.fs.emptyRecycle();
+          Win.sound.play('recycle');
           render();
           Win.ui.toast('Recycle Bin emptied.', 'recycle', 1800);
         });

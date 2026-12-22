@@ -225,7 +225,7 @@
       '<p>' + (Win.isMac ? 'VI OS offers <b>Golden Gate</b>, <b>Dune</b> and <b>Aurora</b> wallpapers, plus Graphite and a custom solid color. Golden Gate is an original SVG landscape inspired by a famous bridge — no Apple artwork is used.' : 'Pick Teal, Bliss, Clouds, Azure, Sunset, Graphite or Grid — all drawn with CSS gradients or local SVG, so there are no images to download. Choose <b>Solid Color</b> to pick any desktop color.') + '</p>' +
       '<div class="hlp-actions">' + appBtn('settings', 'image', 'Change wallpaper', 'background') + '</div>' +
       '<h2>Sounds</h2>' +
-      '<p>WINemulator synthesises its sounds with the Web Audio API. There are no audio files. You can mute everything, adjust the master volume and preview each sound.</p>' +
+      '<p>Each desktop plays its official system sound scheme: Microsoft\'s Windows sounds on the Windows desktops, and macOS 26 Tahoe sounds on VI OS. The clips are stored locally in <code>assets/sounds</code>, with a small Web Audio synthesiser as a fallback. You can mute everything, adjust the master volume and preview each sound.</p>' +
       '<p class="hlp-note">Browsers keep audio silent until you interact with the page. If you do not hear the startup sound, click the desktop once and try a sound test.</p>' +
       '<div class="hlp-actions">' + appBtn('settings', 'sound', 'Sound settings', 'sounds') + '</div>' +
       '<h2>Performance</h2>' +

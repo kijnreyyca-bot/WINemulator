@@ -428,7 +428,7 @@
   function deleteItem(ic) {
     Win.ui.confirm('Are you sure you want to send "' + ic.label + '" to the Recycle Bin?', 'Confirm Delete', 'warning').then(function (yes) {
       if (!yes) return;
-      try { Win.fs.remove(ic.path); renderIcons(); Win.sound.play('click'); }
+      try { Win.fs.remove(ic.path); renderIcons(); Win.sound.play(Win.isMac ? 'trash' : 'click'); }
       catch (e) { Win.ui.error(e.message, 'Delete'); }
     });
   }
@@ -600,7 +600,7 @@
           try { Win.fs.remove(ic.path); } catch (e) { }
         });
         renderIcons();
-        Win.sound.play('click');
+        Win.sound.play(Win.isMac ? 'trash' : 'click');
       });
     }
     if (ev.ctrlKey && ev.altKey && ev.key.toLowerCase() === 'n' && selected.size === 1) {

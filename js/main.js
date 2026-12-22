@@ -35,7 +35,6 @@
     Win.fs.init();
     Win.taskbar.init();
     Win.desktop.init();
-    Win.sound.play('vi_' + (Win.isMac ? 'startup' : (Win.is2000 ? 'win2k_startup' : (Win.isXP ? 'winxp_startup' : (Win.isSeven ? 'win7_startup' : (Win.isNine ? 'win9_startup' : (Win.isMac ? 'vi_startup' : 'win98_startup')))))));
     if (window.innerWidth < 760) document.body.classList.add('is-mobile');
     window.addEventListener('resize', function () {
       document.body.classList.toggle('is-mobile', window.innerWidth < 760);

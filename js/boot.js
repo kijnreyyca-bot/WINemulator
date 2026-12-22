@@ -188,10 +188,7 @@
     if (Win.isDOS) {
       setTimeout(function () { if (Win.boot && Win.boot.dos) Win.boot.dos(); }, 420);
     }
-    if (Win.store.get('sound')) {
-      if (Win.sound.context && Win.sound.context.state === 'running') Win.sound.play('startup');
-      else Win.sound.armStartup();
-    }
+    if (Win.store.get('sound')) Win.sound.play('startup');
     if (Win.store.get('firstRun')) {
       Win.store.set({ firstRun: false });
       if (!Win.isDOS) {
@@ -310,7 +307,7 @@
   function doLogin() {
     loginLayer.hidden = true;
     document.body.classList.remove('logged-off');
-    Win.sound.play('startup');
+    Win.sound.play('logon');
     if (Win.ui) Win.ui.toast('Logged on as User. Welcome back.', 'user', 2600);
   }
 
